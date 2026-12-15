@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-HK" data-theme="dark" data-font="medium">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,473 +7,358 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="綠的導航" />
-  <title>新界的士（綠的）防禁區一撳導航</title>
-  <!-- 內嵌綠色「的士」SVG App 圖示與 PWA Manifest -->
+  <title>新界的士（綠的）防禁區導航及新手實戰工具箱</title>
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>" />
   <link id="pwa-manifest" rel="manifest" />
-  <style>
-    :root {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: #334155;
-      --blue-btn: #1d4ed8;
-      --blue-active: #1e40af;
-      --green-btn: #047857;
-      --green-active: #065f46;
-      --orange-btn: #c2410c;
-      --orange-active: #9a3412;
-      --warn-bg: #450a0a;
-      --warn-border: #dc2626;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 16px 14px 40px;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      line-height: 1.4;
-    }
-
-    /* 智能安裝橫幅 */
-    #install-banner {
-      display: none;
-      background: linear-gradient(135deg, #065f46, #047857);
-      border: 1px solid #34d399;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .install-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .install-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ecfdf5;
-    }
-
-    .close-banner {
-      background: rgba(0, 0, 0, 0.25);
-      border: none;
-      color: #d1fae5;
-      font-size: 14px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    #android-install-btn {
-      display: none;
-      width: 100%;
-      background-color: #fbbf24;
-      color: #1e1b4b;
-      border: none;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    #android-install-btn:active {
-      transform: scale(0.98);
-    }
-
-    #ios-install-guide, #inapp-guide {
-      display: none;
-      font-size: 13.5px;
-      color: #ecfdf5;
-      line-height: 1.5;
-    }
-
-    .copy-url-btn {
-      margin-top: 8px;
-      width: 100%;
-      background-color: #f8fafc;
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    header {
-      text-align: center;
-      padding: 8px 0 18px;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 18px;
-    }
-
-    .badge {
-      display: inline-block;
-      background-color: #10b981;
-      color: #022c22;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .subtitle {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .section {
-      margin-bottom: 24px;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 10px 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .nav-btn {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      text-decoration: none;
-      color: #ffffff;
-      padding: 14px 16px;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-      transition: transform 0.08s ease, opacity 0.1s ease;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .nav-btn:active {
-      transform: scale(0.98);
-      opacity: 0.9;
-    }
-
-    .btn-blue { background-color: var(--blue-btn); }
-    .btn-blue:active { background-color: var(--blue-active); }
-
-    .btn-green { background-color: var(--green-btn); }
-    .btn-green:active { background-color: var(--green-active); }
-
-    .btn-orange { background-color: var(--orange-btn); }
-    .btn-orange:active { background-color: var(--orange-active); }
-
-    .btn-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .arrow {
-      font-size: 18px;
-      opacity: 0.85;
-    }
-
-    .btn-sub {
-      margin-top: 4px;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.85);
-      font-weight: 500;
-    }
-
-    .warn-box {
-      background-color: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 8px;
-    }
-
-    .warn-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #fca5a5;
-      margin: 0 0 6px;
-    }
-
-    .warn-box ul {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 13.5px;
-      color: #fecaca;
-    }
-
-    .warn-box li {
-      margin-bottom: 4px;
-    }
-
-    .tip-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 14px;
-      font-size: 13.5px;
-      color: #cbd5e1;
-    }
-
-    .tip-card h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      color: #f8fafc;
-    }
-
-    .tip-card p {
-      margin: 4px 0;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- 智能一鍵安裝提示區 -->
-  <div id="install-banner">
-    <div class="install-header">
-      <span class="install-title">📲 將「綠的導航」放入手機桌面</span>
-      <button class="close-banner" onclick="document.getElementById('install-banner').style.display='none'">關閉</button>
+  <!-- 頂部固定導覽、顯示設定與 3 大分頁 -->
+  <div class="top-sticky-bar">
+    <div class="app-brand">
+      <div class="brand-title">🚖 綠的防禁區導航</div>
+      <div class="display-controls">
+        <div class="font-switch" role="group" aria-label="字體大小">
+          <button type="button" class="mini-btn" data-font-size="small" onclick="setFontSize('small')">細</button>
+          <button type="button" class="mini-btn active" data-font-size="medium" onclick="setFontSize('medium')">中</button>
+          <button type="button" class="mini-btn" data-font-size="large" onclick="setFontSize('large')">大</button>
+        </div>
+        <button type="button" class="mini-btn theme-btn" id="theme-toggle-btn" onclick="toggleTheme()">☀️ 光</button>
+      </div>
     </div>
 
-    <!-- Android 一鍵安裝掣 -->
-    <button id="android-install-btn">⚡ 一鍵安裝成手機桌面 App</button>
-
-    <!-- WhatsApp 內建瀏覽器提醒 -->
-    <div id="inapp-guide">
-      ⚠️ 你依家喺 WhatsApp 入面開緊呢個網頁，無得直接加去桌面：<br/>
-      1. 請先按右下角／右上角<strong>「用 Safari / Chrome 瀏覽器打開」</strong><br/>
-      2. 或者按下面複製網址貼去 Safari / Chrome 打開：
-      <button class="copy-url-btn" onclick="copyPageUrl(this)">📋 一按複製此導航網址</button>
-    </div>
-
-    <!-- iPhone Safari 指引 -->
-    <div id="ios-install-guide">
-      • <strong>iPhone 用戶：</strong>按畫面最底正中間 <strong>「分享（方格向上箭嘴 ⬆️）」</strong> ➔ 往下滑按 <strong>「加到主畫面」</strong> 即完成！
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" onclick="switchTab('nav', this)">🗺️ 關口導航</button>
+      <button type="button" class="tab-btn" onclick="switchTab('rules', this)">🚫 禁區與落客</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tools', this)">⛽ 氣站・計數</button>
     </div>
   </div>
 
-  <header>
-    <div class="badge">新界的士（綠的）專用</div>
-    <h1>防禁區一撳即鎖導航</h1>
-    <p class="subtitle">已用真實行車線鎖死合法隧道及走廊・直接點擊跳轉地圖</p>
-  </header>
+  <div class="container">
 
-  <!-- 一、陸路口岸 -->
-  <section class="section">
-    <h2 class="section-title">🛂 一、陸路口岸（自動由當前位置出發）</h2>
-    <div class="btn-grid">
-      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/yQMHQ6rxcMbMhZFW9" target="_blank" rel="noopener">
-        <div class="btn-top"><span>🌉 深圳灣口岸</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">直達深圳灣口岸的士落客區</div>
-      </a>
-
-      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/vgYmeAQvuksfeFJ28" target="_blank" rel="noopener">
-        <div class="btn-top"><span>🚇 福田口岸（新界西出發）</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">落馬洲支線管制站・屯門／元朗／天水圍方向</div>
-      </a>
-
-      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/KkSTCccusZBqpQkG7" target="_blank" rel="noopener">
-        <div class="btn-top"><span>🚇 福田口岸（新界東出發）</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">落馬洲支線管制站・沙田／馬鞍山／大埔／北區方向</div>
-      </a>
-
-      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/VbbRRMxu5d4n9npk7" target="_blank" rel="noopener">
-        <div class="btn-top"><span>🛂 新皇崗口岸（新界西出發）</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">落馬洲管制站・屯門／元朗／天水圍方向</div>
-      </a>
-
-      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/JNrENzgN2qzPNQME9" target="_blank" rel="noopener">
-        <div class="btn-top"><span>🛂 新皇崗口岸（新界東出發）</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">落馬洲管制站・沙田／馬鞍山／大埔／北區方向</div>
-      </a>
+    <!-- 智能一鍵安裝提示區 -->
+    <div id="install-banner">
+      <div class="install-header">
+        <span class="install-title">📲 將「綠的導航」放入手機桌面</span>
+        <button type="button" class="close-banner" onclick="document.getElementById('install-banner').style.display='none'">關閉</button>
+      </div>
+      <button type="button" id="android-install-btn">⚡ 一鍵安裝成手機桌面 App</button>
+      <div id="inapp-guide">
+        ⚠️ 偵測到你喺 WhatsApp 內建瀏覽器打開，無得直接加去桌面：<br/>
+        請先按右下／右上角<strong>「用 Safari / Chrome 打開」</strong>，或按下面複製網址：
+        <button type="button" class="copy-url-btn" onclick="copyPageUrl(this)">📋 一按複製此導航網址</button>
+      </div>
+      <div id="ios-install-guide">
+        • <strong>iPhone 用戶：</strong>按畫面最底正中間 <strong>「分享（方格向上箭嘴 ⬆️）」</strong> ➔ 往下滑按 <strong>「加到主畫面」</strong> 即完成！
+      </div>
     </div>
-  </section>
 
-  <!-- 二、香港國際機場 -->
-  <section class="section">
-    <h2 class="section-title">✈️ 二、香港國際機場（新界東／西來回）</h2>
-    <div class="btn-grid">
-      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/u78JXXpus9emyC2X7" target="_blank" rel="noopener">
-        <div class="btn-top"><span>新界東 ➔ 機場</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死城門隧道 + 象鼻山 + 汀九橋 + 青馬（嚴禁尖山）</div>
-      </a>
+    <!-- ==========================================
+         分頁 1：🗺️ 關口導航（含第四區市區邊緣接駁線）
+         ========================================== -->
+    <div id="tab-nav" class="tab-content active">
 
-      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/Hw9TQmgMhfUeMYZRA" target="_blank" rel="noopener">
-        <div class="btn-top"><span>機場 ➔ 新界東</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死北大嶼山 + 青馬 + 汀九橋 + 象鼻山 + 城門 + 大埔公路</div>
-      </a>
+      <section class="section">
+        <h2 class="section-title">🛂 一、陸路口岸（自動由當前位置出發）</h2>
+        <div class="btn-grid">
+          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/yQMHQ6rxcMbMhZFW9" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🌉 深圳灣口岸</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">直達深圳灣口岸的士落客區</div>
+          </a>
 
-      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/9qBTWsHbhDpim7CN7" target="_blank" rel="noopener">
-        <div class="btn-top"><span>新界西 ➔ 機場</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
-      </a>
+          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/vgYmeAQvuksfeFJ28" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🚇 福田口岸（新界西出發）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">落馬洲支線管制站・屯門／元朗／天水圍方向</div>
+          </a>
 
-      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/4yQKNYUfQ9imjs14A" target="_blank" rel="noopener">
-        <div class="btn-top"><span>機場 ➔ 新界西</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
-      </a>
+          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/KkSTCccusZBqpQkG7" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🚇 福田口岸（新界東出發）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">落馬洲支線管制站・沙田／馬鞍山／大埔／北區方向</div>
+          </a>
+
+          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/VbbRRMxu5d4n9npk7" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🛂 新皇崗口岸（新界西出發）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">落馬洲管制站・屯門／元朗／天水圍方向</div>
+          </a>
+
+          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/JNrENzgN2qzPNQME9" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🛂 新皇崗口岸（新界東出發）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">落馬洲管制站・沙田／馬鞍山／大埔／北區方向</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">✈️ 二、香港國際機場（新界東／西來回）</h2>
+        <div class="btn-grid">
+          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/u78JXXpus9emyC2X7" target="_blank" rel="noopener">
+            <div class="btn-top"><span>新界東 ➔ 機場</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死城門隧道 + 象鼻山 + 汀九橋 + 青馬（嚴禁尖山）</div>
+          </a>
+
+          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/Hw9TQmgMhfUeMYZRA" target="_blank" rel="noopener">
+            <div class="btn-top"><span>機場 ➔ 新界東</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死北大嶼山 + 青馬 + 汀九橋 + 象鼻山 + 城門 + 大埔公路</div>
+          </a>
+
+          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/9qBTWsHbhDpim7CN7" target="_blank" rel="noopener">
+            <div class="btn-top"><span>新界西 ➔ 機場</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
+          </a>
+
+          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/4yQKNYUfQ9imjs14A" target="_blank" rel="noopener">
+            <div class="btn-top"><span>機場 ➔ 新界西</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">🌉 三、港珠澳大橋香港口岸（來回）</h2>
+        <div class="btn-grid">
+          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/tJFBfdHLYs7aMuyg9" target="_blank" rel="noopener">
+            <div class="btn-top"><span>新界東 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死城門 + 象鼻山 + 青荃橋 + 青衣北岸 + 青馬 + 順朗路</div>
+          </a>
+
+          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/fSPMnxP5qD9nq2jt6" target="_blank" rel="noopener">
+            <div class="btn-top"><span>港珠澳大橋 ➔ 新界東</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死順朗路 + 青馬 + 青衣北岸 + 青荃橋 + 象鼻山 + 城門</div>
+          </a>
+
+          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/azsajemNUXS1FuDJA" target="_blank" rel="noopener">
+            <div class="btn-top"><span>新界西 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死屯門赤鱲角隧道 + 順朗路</div>
+          </a>
+
+          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/r6UjA86B7Vr48eEZ8" target="_blank" rel="noopener">
+            <div class="btn-top"><span>港珠澳大橋 ➔ 新界西</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">鎖死順朗路 + 屯門赤鱲角隧道</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">🏥 四、市區邊緣轉車站及醫院</h2>
+
+        <div class="sub-group-label">🚇 合法市區邊緣轉車站（必須行指定走廊）</div>
+        <div class="btn-grid">
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=荃灣站西樓角路的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🚇 荃灣站（西樓角路落客區）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">必經象鼻山路／青山公路荃灣段，切勿誤入葵涌道</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=青衣站青敬路的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🚇 青衣機鐵站（青敬路落客區）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">必經青荃橋／青衣北岸公路，只限指定站位上落</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=坑口站名成街的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🚇 坑口站（名成街落客區）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">西貢出發必經清水灣道＋影業路，嚴禁經寶琳／將軍澳隧道</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=迪士尼公共運輸交匯處&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🎢 迪士尼樂園（幻想道交匯處）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">新界東行城門＋汀九橋；新界西行屯赤隧道</div>
+          </a>
+        </div>
+
+        <div class="sub-group-label">🏥 綠的合法可達主要醫院（直達的士站）</div>
+        <div class="btn-grid">
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=威爾斯親王醫院住院主樓暨創傷中心的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🏥 威爾斯親王醫院（沙田）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">直達住院主樓暨創傷中心（新大樓）的士站</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=將軍澳醫院的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🏥 將軍澳醫院（寶寧里）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">西貢出發必經清水灣道＋影業路＋寶寧里</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=北區醫院的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🏥 北區醫院（上水保健路）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">新界北許可營業區・直達正門的士站</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=屯門醫院的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🏥 屯門醫院（青松觀路）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">新界西許可營業區・直達主座的士站</div>
+          </a>
+
+          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=博愛醫院的士站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>🏥 博愛醫院（元朗坳頭）</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">新界西許可營業區・直達急症室／正門的士站</div>
+          </a>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <!-- 三、港珠澳大橋香港口岸 -->
-  <section class="section">
-    <h2 class="section-title">🌉 三、港珠澳大橋香港口岸（來回）</h2>
-    <div class="btn-grid">
-      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/tJFBfdHLYs7aMuyg9" target="_blank" rel="noopener">
-        <div class="btn-top"><span>新界東 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死城門 + 象鼻山 + 青荃橋 + 青衣北岸 + 青馬 + 順朗路</div>
-      </a>
+    <!-- ==========================================
+         分頁 2：🚫 禁區與落客點速查表
+         ========================================== -->
+    <div id="tab-rules" class="tab-content">
 
-      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/fSPMnxP5qD9nq2jt6" target="_blank" rel="noopener">
-        <div class="btn-top"><span>港珠澳大橋 ➔ 新界東</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死順朗路 + 青馬 + 青衣北岸 + 青荃橋 + 象鼻山 + 城門</div>
-      </a>
+      <div class="warn-box">
+        <div class="warn-title">❌ 絕對禁區黑名單（見路牌即避）</div>
+        <ul>
+          <li><strong>尖山隧道 / 青沙公路（沙田往九龍方向）：</strong>去機場或荃灣極易誤入，必須改行<strong>城門隧道</strong>！</li>
+          <li><strong>獅子山隧道 / 大老山隧道（九龍方向）：</strong>嚴禁駛往九龍塘或鑽石山方向。</li>
+          <li><strong>葵涌道 / 呈祥道 / 龍翔道：</strong>屬市區路段，去荃灣站切勿過界落葵涌道。</li>
+          <li><strong>將軍澳隧道 / 將藍隧道（市區方向）：</strong>去坑口站或將軍澳醫院只可由西貢經影業路出入，不可穿隧道出觀塘。</li>
+        </ul>
+      </div>
 
-      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/azsajemNUXS1FuDJA" target="_blank" rel="noopener">
-        <div class="btn-top"><span>新界西 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死屯門赤鱲角隧道 + 順朗路</div>
-      </a>
+      <div class="ok-box">
+        <div class="ok-title">✅ 合法踩界「指定走廊」及落客規則</div>
+        <p>新界的士前往以下市區邊緣地點屬合法，但<strong>必須跟足指定路線行駛</strong>，且<strong>沿途市區路段不可隨便上落客</strong>（只可於指定站點上落）：</p>
+        <ul>
+          <li><strong>荃灣站：</strong>只限西樓角路指定綠的站上落。</li>
+          <li><strong>青衣機鐵站：</strong>只限青敬路指定綠的站上落。</li>
+          <li><strong>坑口站 / 將軍澳醫院：</strong>只限名成街及醫院指定站上落（不可去寶琳、調景嶺或將軍澳站）。</li>
+          <li><strong>順利邨（利安道）：</strong>只限作為「沙田／馬鞍山往返西貢」途中經過指定走廊，不可在觀塘市區兜客。</li>
+          <li><strong>威爾斯醫院 / 機場 / 港珠澳大橋 / 迪士尼：</strong>可於指定公共運輸交匯處或的士站正常排隊上落客。</li>
+        </ul>
+      </div>
 
-      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/r6UjA86B7Vr48eEZ8" target="_blank" rel="noopener">
-        <div class="btn-top"><span>港珠澳大橋 ➔ 新界西</span><span class="arrow">➔</span></div>
-        <div class="btn-sub">鎖死順朗路 + 屯門赤鱲角隧道</div>
-      </a>
+      <div class="emergency-box">
+        <div class="emergency-title">🚨 誤入禁區急救處理口訣（減低檢控風險）</div>
+        <ol>
+          <li><strong>切勿在禁區內落客或停車：</strong>萬一唔小心行錯入市區禁區路段，千祈唔好應乘客要求喺禁區路邊落客，亦唔好接街客。</li>
+          <li><strong>保持正常車速直接駛離：</strong>沿主幹道盡快返回新界許可營業區（例如誤入葵涌道可直去荃灣方向返回新界）。</li>
+          <li><strong>誤入收費隧道出口：</strong>如唔小心入錯獅子山、大老山或尖山隧道收費廣場前，可向隧道職員求助安排安全掉頭；若已過隧道進入九龍，應空車直接駛返最近返回新界嘅隧道折返。</li>
+        </ol>
+      </div>
+
     </div>
-  </section>
 
-  <!-- 警示與貼士 -->
-  <div class="warn-box">
-    <div class="warn-title">⚠️ 發車保命口訣（嚴防誤入禁區）</div>
-    <ul>
-      <li>任何時候見到導航彈出<strong>「尖山 / 青沙公路」、「葵涌道」、「呈祥道」</strong>或<strong>「沙田市中心」</strong>，即刻唔跟得！</li>
-      <li><strong>改屋苑名：</strong>入到地圖後直接改最頂（起點）或最底（終點）地標名，中間鎖死咗嘅白點會保留，一樣唔會行錯。</li>
-    </ul>
-  </div>
+    <!-- ==========================================
+         分頁 3：⛽ 氣站・廁所・落車計數機
+         ========================================== -->
+    <div id="tab-tools" class="tab-content">
 
-  <div class="tip-card">
-    <h3>📲 手動將此網頁變成手機桌面 App</h3>
-    <p>• <strong>iPhone (Safari)：</strong>按底部「分享（方格向上箭嘴）」➔「加到主畫面」。</p>
-    <p>• <strong>Android (Chrome)：</strong>按右上角「⋮」➔「加到主畫面 / 安裝應用程式」。</p>
+      <section class="section">
+        <h2 class="section-title">🧮 落車附加費速算機（可給乘客核對）</h2>
+        <div class="calc-card">
+          <div class="calc-total-box">
+            <div class="calc-total-label">應加收附加費總額（未計咪錶車資）</div>
+            <div class="calc-total-amount" id="calc-total">HK$ 0</div>
+            <div class="calc-breakdown" id="calc-breakdown">未選擇任何附加項目</div>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-item-name">🧳 行李件數（每件 $6）</div>
+              <div class="calc-item-desc">擺車尾箱或車廂內大型行李（手提袋免收）</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeCount('luggage', -1)">−</button>
+              <span class="step-val" id="val-luggage">0</span>
+              <button type="button" class="step-btn" onclick="changeCount('luggage', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-item-name">🐶 動物／鳥獸（每隻 $5）</div>
+              <div class="calc-item-desc">導盲犬免費</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeCount('pet', -1)">−</button>
+              <span class="step-val" id="val-pet">0</span>
+              <button type="button" class="step-btn" onclick="changeCount('pet', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-item-name">📱 電召預約服務（$5）</div>
+              <div class="calc-item-desc">經電台或 Call 台預約</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeCount('call', -1)">−</button>
+              <span class="step-val" id="val-call">0</span>
+              <button type="button" class="step-btn" onclick="changeCount('call', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="tunnel-section">
+            <div class="calc-item-name">🛣️ 隧道收費一按勾選：</div>
+            <div class="tunnel-grid">
+              <button type="button" class="toggle-chip" id="chip-shingmun-single" onclick="toggleTunnel('shingmun-single', 5, '城門單程 $5')">城門隧道（單程 $5）</button>
+              <button type="button" class="toggle-chip" id="chip-shingmun-round" onclick="toggleTunnel('shingmun-round', 10, '城門雙程 $10')">城門隧道（雙程 $10）</button>
+              <button type="button" class="toggle-chip" id="chip-tates-single" onclick="toggleTunnel('tates-single', 20, '大老山單程 $20')">大老山（單程 $20）</button>
+              <button type="button" class="toggle-chip" id="chip-tates-round" onclick="toggleTunnel('tates-round', 40, '大老山雙程 $40')">大老山（雙程 $40）</button>
+            </div>
+            <div class="free-note">
+              💡 <strong>新手提示：</strong><strong>青嶼幹線（青馬大橋）</strong>及<strong>屯門赤鱲角隧道</strong>均為 <strong>HK$ 0 免費</strong>，切勿誤收乘客隧道費！
+            </div>
+          </div>
+
+          <button type="button" class="reset-calc-btn" onclick="resetCalc()">🔄 清除重設（下一單）</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">⛽ 新界主要專用石油氣站（LPG）一撳導航</h2>
+        <div class="btn-grid">
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=中石化元朗德業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 元朗德業街專用氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">元朗工業邨附近・新界西主要補氣點</div>
+          </a>
+
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=中石化屯門業旺路專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 屯門業旺路專用氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">屯門工業區・近皇珠路及屯赤隧道出入口</div>
+          </a>
+
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=埃索沙田小瀝源源順圍石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 沙田源順圍（小瀝源）氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">近威爾斯醫院及大老山公路・新界東核心氣站</div>
+          </a>
+
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=大埔大發街石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 大埔大發街（大埔創新園）氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">大埔汀角路轉入・大埔區主要補氣點</div>
+          </a>
+
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=粉嶺安居街石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 粉嶺安居街專用氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">粉嶺聯和墟工業區・北區及口岸線補氣點</div>
+          </a>
+
+          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=赤鱲角駿群路石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+            <div class="btn-top"><span>⛽ 機場駿群路（國泰城旁）氣站</span><span class="arrow">➔</span></div>
+            <div class="btn-sub">機場及港珠澳大橋接單前後專用補氣站</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">🚻 合法停車洗手間／交更熱點提示</h2>
+        <div class="info-card">
+          <div class="info-card-title">✈️ 機場 / 港珠澳大橋的士輪候區</div>
+          <p class="info-card-desc">機場的士站輪候區及港珠澳大橋香港口岸的士站均設有司機專用洗手間及休息空間，排隊期間可放心使用。</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">⛽ 各大專用石油氣站（LPG）</div>
+          <p class="info-card-desc">上述 6 個專用石油氣站入氣排隊時，站內均設有洗手間供司機使用，補氣兼解決生理需要最安全，唔怕違例泊車抄牌。</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">🏘️ 新界大型公共運輸交匯處（PTI）</div>
+          <p class="info-card-desc">如<strong>馬鞍山市中心、沙田市中心（排頭街）、大埔墟站、上水廣場、元朗站、屯門市中心</strong>等有蓋公共運輸交匯處，的士站頭有遮蔭且鄰近商場洗手間與食肆，適合交更及小休。</p>
+        </div>
+      </section>
+
+    </div>
+
   </div>
 
   <footer>
     新界的士行家共享導航工具・安全駕駛・切勿超速
   </footer>
 
-  <script>
-    // 1. 動態生成 PWA Manifest（讓 Android Chrome 支援一鍵安裝按鈕）
-    const manifestData = {
-      name: "新界的士防禁區導航",
-      short_name: "綠的導航",
-      start_url: window.location.href,
-      display: "standalone",
-      background_color: "#0f172a",
-      theme_color: "#0f172a",
-      icons: [{
-        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>",
-        sizes: "192x192",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
-
-    // 2. 偵測裝置與瀏覽器環境，顯示對應安裝指引
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const ua = navigator.userAgent || navigator.vendor || window.opera;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-    const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
-
-    const banner = document.getElementById('install-banner');
-    const androidBtn = document.getElementById('android-install-btn');
-    const iosGuide = document.getElementById('ios-install-guide');
-    const inappGuide = document.getElementById('inapp-guide');
-
-    // 只有在尚未安裝成桌面 App 時才顯示提示橫幅
-    if (!isStandalone) {
-      if (isInApp) {
-        banner.style.display = 'block';
-        inappGuide.style.display = 'block';
-      } else if (isIOS) {
-        banner.style.display = 'block';
-        iosGuide.style.display = 'block';
-      }
-    }
-
-    // 3. 監聽 Android Chrome 一鍵安裝事件
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone) {
-        banner.style.display = 'block';
-        androidBtn.style.display = 'block';
-        inappGuide.style.display = 'none';
-      }
-    });
-
-    androidBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          banner.style.display = 'none';
-        }
-        deferredPrompt = null;
-      }
-    });
-
-    // 4. 一按複製網址功能
-    function copyPageUrl(btn) {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        const originalText = btn.innerText;
-        btn.innerText = '✅ 已複製網址！請貼去 Safari / Chrome 打開';
-        btn.style.backgroundColor = '#34d399';
-        setTimeout(() => {
-          btn.innerText = originalText;
-          btn.style.backgroundColor = '#f8fafc';
-        }, 3000);
-      });
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

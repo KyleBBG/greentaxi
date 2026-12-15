@@ -1,6 +1,3 @@
-// =========================================================
-// 1. PWA Manifest 動態注入
-// =========================================================
 (function initManifest() {
   const manifestData = {
     name: "新界的士（綠的）新手防禁區導航",
@@ -20,9 +17,6 @@
   if (manifestEl) manifestEl.setAttribute("href", URL.createObjectURL(blob));
 })();
 
-// =========================================================
-// 2. 顯示設定（字體大小與光暗模式記憶）
-// =========================================================
 function setFontSize(size) {
   document.documentElement.setAttribute("data-font", size);
   localStorage.setItem("gtaxi_font", size);
@@ -53,14 +47,12 @@ function applyTheme(theme) {
 function switchTab(tabName, btnEl) {
   document.querySelectorAll(".tab-content").forEach((el) => el.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
-  document.getElementById("tab-" + tabName).classList.add("active");
-  btnEl.classList.add("active");
+  const target = document.getElementById("tab-" + tabName);
+  if (target) target.classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// =========================================================
-// 3. 逐步問答式導航邏輯（雙向起點對等＋支援上一頁返回）
-// =========================================================
 let currentWizardState = { step: 1, catKey: null, cameFromStep2: false };
 
 const WIZARD_DATA = {
@@ -69,16 +61,8 @@ const WIZARD_DATA = {
     question: "去香港國際機場：你而家喺邊區出發？",
     sub: "新界東必須經城門隧道（嚴禁尖山），新界西直接行屯赤隧道",
     choices: [
-      {
-        title: "🟠 我喺【新界東】出發去機場",
-        sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水",
-        resultKey: "airport_east"
-      },
-      {
-        title: "🟢 我喺【新界西】出發去機場",
-        sub: "屯門 / 元朗 / 天水圍 / 深井",
-        resultKey: "airport_west"
-      }
+      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水", resultKey: "airport_east" },
+      { title: "🟢 我喺【新界西】出發去機場", sub: "屯門 / 元朗 / 天水圍 / 深井", resultKey: "airport_west" }
     ]
   },
   hzmb: {
@@ -86,16 +70,8 @@ const WIZARD_DATA = {
     question: "去港珠澳大橋：你而家喺邊區出發？",
     sub: "揀啱出發區，避免誤入九龍或青衣南面禁區",
     choices: [
-      {
-        title: "🟠 我喺【新界東】出發去大橋",
-        sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水",
-        resultKey: "hzmb_east"
-      },
-      {
-        title: "🟢 我喺【新界西】出發去大橋",
-        sub: "屯門 / 元朗 / 天水圍",
-        resultKey: "hzmb_west"
-      }
+      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水", resultKey: "hzmb_east" },
+      { title: "🟢 我喺【新界西】出發去大橋", sub: "屯門 / 元朗 / 天水圍", resultKey: "hzmb_west" }
     ]
   },
   disney: {
@@ -103,16 +79,8 @@ const WIZARD_DATA = {
     question: "去迪士尼樂園：你而家喺邊區出發？",
     sub: "新界東必須經城門隧道，新界西直接行屯赤隧道",
     choices: [
-      {
-        title: "🟠 我喺【新界東】出發去迪士尼",
-        sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水",
-        resultKey: "disney_east"
-      },
-      {
-        title: "🟢 我喺【新界西】出發去迪士尼",
-        sub: "屯門 / 元朗 / 天水圍",
-        resultKey: "disney_west"
-      }
+      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水", resultKey: "disney_east" },
+      { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍", resultKey: "disney_west" }
     ]
   },
   tsingyi: {
@@ -120,16 +88,8 @@ const WIZARD_DATA = {
     question: "去青衣機鐵站：你而家喺邊區出發？",
     sub: "只限由北面青荃橋或青衣北岸公路入青敬路",
     choices: [
-      {
-        title: "🟠 我喺【新界東】出發去青衣站",
-        sub: "沙田 / 大埔 / 北區（經城門＋青荃橋）",
-        resultKey: "tsingyi_east"
-      },
-      {
-        title: "🟢 我喺【新界西】出發去青衣站",
-        sub: "屯門 / 元朗 / 天水圍（經汀九橋＋青衣北岸）",
-        resultKey: "tsingyi_west"
-      }
+      { title: "🟠 我喺【新界東】出發去青衣站", sub: "沙田 / 大埔 / 北區（經城門＋青荃橋）", resultKey: "tsingyi_east" },
+      { title: "🟢 我喺【新界西】出發去青衣站", sub: "屯門 / 元朗 / 天水圍（經汀九橋＋青衣北岸）", resultKey: "tsingyi_west" }
     ]
   },
   tsuenwan: {
@@ -137,16 +97,8 @@ const WIZARD_DATA = {
     question: "去荃灣站：你而家喺邊區出發？",
     sub: "只限西樓角路指定綠的站落客",
     choices: [
-      {
-        title: "🟠 我喺【新界東】出發去荃灣站",
-        sub: "沙田 / 大埔 / 北區（必須經城門隧道）",
-        resultKey: "tsuenwan_east"
-      },
-      {
-        title: "🟢 我喺【新界西】出發去荃灣站",
-        sub: "屯門 / 元朗 / 深井（屯門公路直落）",
-        resultKey: "tsuenwan_west"
-      }
+      { title: "🟠 我喺【新界東】出發去荃灣站", sub: "沙田 / 大埔 / 北區（必須經城門隧道）", resultKey: "tsuenwan_east" },
+      { title: "🟢 我喺【新界西】出發去荃灣站", sub: "屯門 / 元朗 / 深井（屯門公路直落）", resultKey: "tsuenwan_west" }
     ]
   },
   from_hubs: {
@@ -154,45 +106,16 @@ const WIZARD_DATA = {
     question: "你而家喺邊個位置接單出發？",
     sub: "由樞紐／邊緣站出發去新界，先跟出口走廊再搜乘客目的地",
     choices: [
-      {
-        title: "🏥 起點：將軍澳醫院 / 坑口站 ➔ 去新界各區",
-        sub: "必先經影業路＋清水灣道出西貢（嚴禁將隧／九龍）",
-        resultKey: "from_tko"
-      },
-      {
-        title: "✈️ 起點：機場 / 迪士尼 / 大橋 ➔ 去【新界東】",
-        sub: "經青馬＋汀九橋＋城門隧道（嚴禁尖山／獅隧）",
-        resultKey: "from_airport_east"
-      },
-      {
-        title: "✈️ 起點：機場 / 迪士尼 / 大橋 ➔ 去【新界西】",
-        sub: "經屯門赤鱲角隧道直入屯門／元朗（$0 免費）",
-        resultKey: "from_airport_west"
-      },
-      {
-        title: "🚇 起點：青衣機鐵站 / 荃灣站 ➔ 去【新界東】",
-        sub: "經青荃橋／象鼻山路入城門隧道（禁入葵涌道／長青）",
-        resultKey: "from_tw_ty_east"
-      },
-      {
-        title: "🚇 起點：青衣機鐵站 / 荃灣站 ➔ 去【新界西】",
-        sub: "經青衣北岸公路／青山公路上屯門公路",
-        resultKey: "from_tw_ty_west"
-      }
+      { title: "🏥 起點：將軍澳醫院 / 坑口站 ➔ 去新界各區", sub: "必先經影業路＋清水灣道出西貢（嚴禁將隧／九龍）", resultKey: "from_tko" },
+      { title: "✈️ 起點：機場 / 迪士尼 / 大橋 ➔ 去【新界東】", sub: "經青馬＋汀九橋＋城門隧道（嚴禁尖山／獅隧）", resultKey: "from_airport_east" },
+      { title: "✈️ 起點：機場 / 迪士尼 / 大橋 ➔ 去【新界西】", sub: "經屯門赤鱲角隧道直入屯門／元朗（$0 免費）", resultKey: "from_airport_west" },
+      { title: "🚇 起點：青衣機鐵站 / 荃灣站 ➔ 去【新界東】", sub: "經青荃橋／象鼻山路入城門隧道（禁入葵涌道／長青）", resultKey: "from_tw_ty_east" },
+      { title: "🚇 起點：青衣機鐵站 / 荃灣站 ➔ 去【新界西】", sub: "經青衣北岸公路／青山公路上屯門公路", resultKey: "from_tw_ty_west" }
     ]
   },
-  tko: {
-    needRegion: false,
-    resultKey: "tko_all"
-  },
-  borders: {
-    needRegion: false,
-    resultKey: "borders_all"
-  },
-  hospitals: {
-    needRegion: false,
-    resultKey: "hospitals_all"
-  }
+  tko: { needRegion: false, resultKey: "tko_all" },
+  borders: { needRegion: false, resultKey: "borders_all" },
+  hospitals: { needRegion: false, resultKey: "hospitals_all" }
 };
 
 const ROUTE_RESULTS = {
@@ -379,7 +302,7 @@ function renderStep2(catKey) {
     btn.type = "button";
     btn.className = "choice-btn";
     btn.innerHTML = `<span class="choice-btn-title">${c.title}</span><span class="choice-btn-sub">${c.sub}</span>`;
-    btn.onclick = () => showStep3(c.resultKey, true, true);
+    btn.addEventListener("click", () => showStep3(c.resultKey, true, true));
     optionsContainer.appendChild(btn);
   });
 
@@ -395,9 +318,11 @@ function pickCategory(catKey) {
     return;
   }
 
-  if (window.history && window.history.pushState) {
-    window.history.pushState({ step: 2, catKey }, "");
-  }
+  try {
+    if (window.history && window.history.pushState) {
+      window.history.pushState({ step: 2, catKey }, "");
+    }
+  } catch (err) {}
   renderStep2(catKey);
 }
 
@@ -405,9 +330,11 @@ function showStep3(resultKey, cameFromStep2, pushHistory) {
   const res = ROUTE_RESULTS[resultKey];
   if (!res) return;
 
-  if (pushHistory && window.history && window.history.pushState) {
-    window.history.pushState({ step: 3, resultKey, cameFromStep2, catKey: currentWizardState.catKey }, "");
-  }
+  try {
+    if (pushHistory && window.history && window.history.pushState) {
+      window.history.pushState({ step: 3, resultKey, cameFromStep2, catKey: currentWizardState.catKey }, "");
+    }
+  } catch (err) {}
 
   currentWizardState = {
     step: 3,
@@ -453,10 +380,12 @@ function goBackStep() {
   }
 }
 
-function resetWizard(pushHistory = true) {
-  if (pushHistory && window.history && window.history.pushState && currentWizardState.step !== 1) {
-    window.history.pushState({ step: 1 }, "");
-  }
+function resetWizard(pushHistory) {
+  try {
+    if (pushHistory && window.history && window.history.pushState && currentWizardState.step !== 1) {
+      window.history.pushState({ step: 1 }, "");
+    }
+  } catch (err) {}
   currentWizardState = { step: 1, catKey: null, cameFromStep2: false };
   document.getElementById("wizard-step-2").style.display = "none";
   document.getElementById("wizard-step-3").style.display = "none";
@@ -464,7 +393,6 @@ function resetWizard(pushHistory = true) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// 監聽手機瀏覽器「上一頁 / 返回鍵」手勢
 window.addEventListener("popstate", (e) => {
   const st = e.state;
   if (!st || st.step === 1) {
@@ -477,9 +405,6 @@ window.addEventListener("popstate", (e) => {
   }
 });
 
-// =========================================================
-// 4. 智能安裝提示偵測
-// =========================================================
 let deferredPrompt;
 (function checkInstallEnvironment() {
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -488,3 +413,89 @@ let deferredPrompt;
   const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
   const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
   const banner = document.getElementById("install-banner");
+  if (!banner) return;
+  if (isInApp) {
+    banner.style.display = "block";
+    document.getElementById("inapp-guide").style.display = "block";
+  } else if (isIOS) {
+    banner.style.display = "block";
+    document.getElementById("ios-install-guide").style.display = "block";
+  }
+})();
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById("install-banner");
+  const btn = document.getElementById("android-install-btn");
+  if (banner && btn) {
+    banner.style.display = "block";
+    btn.style.display = "block";
+    btn.onclick = async () => {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.style.display = "none";
+    };
+  }
+});
+
+function copyPageUrl(btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(window.location.href);
+  }
+  btn.textContent = "✅ 已複製！請打開 Safari 或 Chrome 貼上";
+  setTimeout(() => { btn.textContent = "📋 一按複製此網址"; }, 3000);
+}
+
+const state = { luggage: 0, pet: 0, call: 0, tunnels: {} };
+
+function changeCount(type, delta) {
+  state[type] = Math.max(0, state[type] + delta);
+  if (type === "call" && state.call > 1) state.call = 1;
+  document.getElementById("val-" + type).textContent = state[type];
+  renderCalc();
+}
+
+function toggleTunnel(key, fee, label) {
+  const chip = document.getElementById("chip-" + key);
+  if (state.tunnels[key]) {
+    delete state.tunnels[key];
+    chip.classList.remove("selected");
+  } else {
+    if (key.startsWith("shingmun")) {
+      delete state.tunnels["shingmun-single"];
+      delete state.tunnels["shingmun-round"];
+      document.getElementById("chip-shingmun-single").classList.remove("selected");
+      document.getElementById("chip-shingmun-round").classList.remove("selected");
+    }
+    if (key.startsWith("tates")) {
+      delete state.tunnels["tates-single"];
+      delete state.tunnels["tates-round"];
+      document.getElementById("chip-tates-single").classList.remove("selected");
+      document.getElementById("chip-tates-round").classList.remove("selected");
+    }
+    state.tunnels[key] = { fee, label };
+    chip.classList.add("selected");
+  }
+  renderCalc();
+}
+
+function renderCalc() {
+  let total = 0;
+  const parts = [];
+  if (state.luggage > 0) { total += state.luggage * 6; parts.push(`行李 ${state.luggage} 件 ($${state.luggage * 6})`); }
+  if (state.pet > 0) { total += state.pet * 5; parts.push(`動物 ${state.pet} 隻 ($${state.pet * 5})`); }
+  if (state.call > 0) { total += 5; parts.push("電召 ($5)"); }
+  Object.values(state.tunnels).forEach((t) => { total += t.fee; parts.push(t.label); });
+
+  document.getElementById("calc-total").textContent = "HK$ " + total;
+  document.getElementById("calc-breakdown").textContent = parts.length > 0 ? parts.join(" ＋ ") : "未選擇任何附加項目";
+}
+
+function resetCalc() {
+  state.luggage = 0; state.pet = 0; state.call = 0; state.tunnels = {};
+  ["luggage", "pet", "call"].forEach((k) => { document.getElementById("val-" + k).textContent = "0"; });
+  document.querySelectorAll(".toggle-chip").forEach((c) => c.classList.remove("selected"));
+  renderCalc();
+}

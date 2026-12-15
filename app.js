@@ -59,8 +59,10 @@ function switchTab(tabName, btnEl) {
 }
 
 // =========================================================
-// 3. 逐步問答式導航邏輯（雙向起點對等＋完整接力）
+// 3. 逐步問答式導航邏輯（雙向起點對等＋支援上一頁返回）
 // =========================================================
+let currentWizardState = { step: 1, catKey: null, cameFromStep2: false };
+
 const WIZARD_DATA = {
   airport: {
     needRegion: true,
@@ -357,14 +359,11 @@ const ROUTE_RESULTS = {
   }
 };
 
-function pickCategory(catKey) {
+function renderStep2(catKey) {
   const cat = WIZARD_DATA[catKey];
   if (!cat) return;
 
-  if (!cat.needRegion) {
-    showStep3(cat.resultKey);
-    return;
-  }
+  currentWizardState = { step: 2, catKey, cameFromStep2: false };
 
   document.getElementById("wizard-step-1").style.display = "none";
   document.getElementById("wizard-step-3").style.display = "none";
@@ -380,16 +379,41 @@ function pickCategory(catKey) {
     btn.type = "button";
     btn.className = "choice-btn";
     btn.innerHTML = `<span class="choice-btn-title">${c.title}</span><span class="choice-btn-sub">${c.sub}</span>`;
-    btn.onclick = () => showStep3(c.resultKey);
+    btn.onclick = () => showStep3(c.resultKey, true, true);
     optionsContainer.appendChild(btn);
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function showStep3(resultKey) {
+function pickCategory(catKey) {
+  const cat = WIZARD_DATA[catKey];
+  if (!cat) return;
+
+  if (!cat.needRegion) {
+    showStep3(cat.resultKey, false, true);
+    return;
+  }
+
+  if (window.history && window.history.pushState) {
+    window.history.pushState({ step: 2, catKey }, "");
+  }
+  renderStep2(catKey);
+}
+
+function showStep3(resultKey, cameFromStep2, pushHistory) {
   const res = ROUTE_RESULTS[resultKey];
   if (!res) return;
+
+  if (pushHistory && window.history && window.history.pushState) {
+    window.history.pushState({ step: 3, resultKey, cameFromStep2, catKey: currentWizardState.catKey }, "");
+  }
+
+  currentWizardState = {
+    step: 3,
+    catKey: currentWizardState.catKey,
+    cameFromStep2: Boolean(cameFromStep2)
+  };
 
   document.getElementById("wizard-step-1").style.display = "none";
   document.getElementById("wizard-step-2").style.display = "none";
@@ -421,12 +445,37 @@ function showStep3(resultKey) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function resetWizard() {
+function goBackStep() {
+  if (currentWizardState.step === 3 && currentWizardState.cameFromStep2 && currentWizardState.catKey) {
+    renderStep2(currentWizardState.catKey);
+  } else {
+    resetWizard(false);
+  }
+}
+
+function resetWizard(pushHistory = true) {
+  if (pushHistory && window.history && window.history.pushState && currentWizardState.step !== 1) {
+    window.history.pushState({ step: 1 }, "");
+  }
+  currentWizardState = { step: 1, catKey: null, cameFromStep2: false };
   document.getElementById("wizard-step-2").style.display = "none";
   document.getElementById("wizard-step-3").style.display = "none";
   document.getElementById("wizard-step-1").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+// 監聽手機瀏覽器「上一頁 / 返回鍵」手勢
+window.addEventListener("popstate", (e) => {
+  const st = e.state;
+  if (!st || st.step === 1) {
+    resetWizard(false);
+  } else if (st.step === 2 && st.catKey) {
+    renderStep2(st.catKey);
+  } else if (st.step === 3 && st.resultKey) {
+    currentWizardState.catKey = st.catKey;
+    showStep3(st.resultKey, st.cameFromStep2, false);
+  }
+});
 
 // =========================================================
 // 4. 智能安裝提示偵測
@@ -439,92 +488,3 @@ let deferredPrompt;
   const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
   const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
   const banner = document.getElementById("install-banner");
-  if (!banner) return;
-  if (isInApp) {
-    banner.style.display = "block";
-    document.getElementById("inapp-guide").style.display = "block";
-  } else if (isIOS) {
-    banner.style.display = "block";
-    document.getElementById("ios-install-guide").style.display = "block";
-  }
-})();
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const banner = document.getElementById("install-banner");
-  const btn = document.getElementById("android-install-btn");
-  if (banner && btn) {
-    banner.style.display = "block";
-    btn.style.display = "block";
-    btn.onclick = async () => {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      banner.style.display = "none";
-    };
-  }
-});
-
-function copyPageUrl(btn) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(window.location.href);
-  }
-  btn.textContent = "✅ 已複製！請打開 Safari 或 Chrome 貼上";
-  setTimeout(() => { btn.textContent = "📋 一按複製此網址"; }, 3000);
-}
-
-// =========================================================
-// 5. 落車附加費速算機邏輯
-// =========================================================
-const state = { luggage: 0, pet: 0, call: 0, tunnels: {} };
-
-function changeCount(type, delta) {
-  state[type] = Math.max(0, state[type] + delta);
-  if (type === "call" && state.call > 1) state.call = 1;
-  document.getElementById("val-" + type).textContent = state[type];
-  renderCalc();
-}
-
-function toggleTunnel(key, fee, label) {
-  const chip = document.getElementById("chip-" + key);
-  if (state.tunnels[key]) {
-    delete state.tunnels[key];
-    chip.classList.remove("selected");
-  } else {
-    if (key.startsWith("shingmun")) {
-      delete state.tunnels["shingmun-single"];
-      delete state.tunnels["shingmun-round"];
-      document.getElementById("chip-shingmun-single").classList.remove("selected");
-      document.getElementById("chip-shingmun-round").classList.remove("selected");
-    }
-    if (key.startsWith("tates")) {
-      delete state.tunnels["tates-single"];
-      delete state.tunnels["tates-round"];
-      document.getElementById("chip-tates-single").classList.remove("selected");
-      document.getElementById("chip-tates-round").classList.remove("selected");
-    }
-    state.tunnels[key] = { fee, label };
-    chip.classList.add("selected");
-  }
-  renderCalc();
-}
-
-function renderCalc() {
-  let total = 0;
-  const parts = [];
-  if (state.luggage > 0) { total += state.luggage * 6; parts.push(`行李 ${state.luggage} 件 ($${state.luggage * 6})`); }
-  if (state.pet > 0) { total += state.pet * 5; parts.push(`動物 ${state.pet} 隻 ($${state.pet * 5})`); }
-  if (state.call > 0) { total += 5; parts.push("電召 ($5)"); }
-  Object.values(state.tunnels).forEach((t) => { total += t.fee; parts.push(t.label); });
-
-  document.getElementById("calc-total").textContent = "HK$ " + total;
-  document.getElementById("calc-breakdown").textContent = parts.length > 0 ? parts.join(" ＋ ") : "未選擇任何附加項目";
-}
-
-function resetCalc() {
-  state.luggage = 0; state.pet = 0; state.call = 0; state.tunnels = {};
-  ["luggage", "pet", "call"].forEach((k) => { document.getElementById("val-" + k).textContent = "0"; });
-  document.querySelectorAll(".toggle-chip").forEach((c) => c.classList.remove("selected"));
-  renderCalc();
-}

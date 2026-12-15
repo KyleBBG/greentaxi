@@ -14,11 +14,12 @@
 </head>
 <body>
 
-  <!-- 頂部固定導覽、顯示設定與 3 大分頁 -->
+  <!-- 頂部固定導覽、AI 問路快捷鍵、顯示設定與 3 大分頁 -->
   <div class="top-sticky-bar">
     <div class="app-brand">
-      <div class="brand-title">🚖 綠的防禁區導航</div>
+      <div class="brand-title">🚖 綠的導航</div>
       <div class="display-controls">
+        <button type="button" class="mini-btn ai-top-btn" id="ai-drawer-toggle" onclick="toggleAiDrawer()">🤖 AI問路</button>
         <div class="font-switch" role="group" aria-label="字體大小">
           <button type="button" class="mini-btn" data-font-size="small" onclick="setFontSize('small')">細</button>
           <button type="button" class="mini-btn active" data-font-size="medium" onclick="setFontSize('medium')">中</button>
@@ -26,6 +27,23 @@
         </div>
         <button type="button" class="mini-btn theme-btn" id="theme-toggle-btn" onclick="toggleTheme()">☀️ 光</button>
       </div>
+    </div>
+
+    <!-- 全域 AI 問路抽屜（3 個分頁通用，隨時一按展開/收合） -->
+    <div id="global-ai-drawer" class="ai-drawer">
+      <div class="ai-drawer-header">
+        <span class="ai-helper-title">🤖 唔熟路？一鍵複製指令問 Gemini</span>
+        <button type="button" class="close-ai-btn" onclick="toggleAiDrawer(false)">收起 ✕</button>
+      </div>
+      <div class="ai-helper-desc">輸入起點同目的地（可留空），按掣即自動複製防禁區指令並打開 Gemini，入去「貼上」就問得：</div>
+      <div class="ai-input-group">
+        <input type="text" id="ai-origin" class="ai-input" placeholder="起點（例如：天水圍嘉湖山莊 / 留空手動填）" />
+        <input type="text" id="ai-dest" class="ai-input" placeholder="目的地（例如：將軍澳醫院 / 留空手動填）" />
+      </div>
+      <button type="button" class="ai-launch-btn" id="ai-launch-btn" onclick="copyAndOpenGemini()">
+        📋 一鍵複製指令 ➔ 打開 Gemini 問路
+      </button>
+      <div class="ai-status-msg" id="ai-status-msg"></div>
     </div>
 
     <div class="tab-bar">

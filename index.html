@@ -125,19 +125,20 @@
         <div id="step2-options" class="choice-stack"></div>
       </div>
 
-      <!-- 步驟 3：專屬任務卡 -->
+     <!-- 步驟 3：專屬任務卡 -->
       <div id="wizard-step-3" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">✅ 專屬合法路線</span>
-          <button type="button" class="back-step-btn" onclick="resetWizard()">🔄 換另一程</button>
+          <div class="wizard-nav-actions">
+            <button type="button" class="back-step-btn" onclick="goBackStep()">⬅ 上一步</button>
+            <button type="button" class="back-step-btn home-step-btn" onclick="resetWizard()">🏠 重選</button>
+          </div>
         </div>
         <h2 class="wizard-question" id="step3-title">路線標題</h2>
 
         <div class="route-alert-box" id="step3-alert"></div>
         <div id="step3-buttons" class="action-stack"></div>
       </div>
-
-    </div>
 
     <!-- ==========================================
          分頁 2：🚫 禁區與落客點速查表

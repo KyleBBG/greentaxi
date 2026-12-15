@@ -14,7 +14,6 @@
 </head>
 <body>
 
-  <!-- 頂部固定導覽與顯示設定 -->
   <div class="top-sticky-bar">
     <div class="app-brand">
       <div class="brand-title">🚖 綠的防禁區（新手版）</div>
@@ -37,7 +36,6 @@
 
   <div class="container">
 
-    <!-- 智能一鍵安裝提示區 -->
     <div id="install-banner">
       <div class="install-header">
         <span class="install-title">📲 將「綠的防禁區」放入手機桌面</span>
@@ -45,7 +43,7 @@
       </div>
       <button type="button" id="android-install-btn">⚡ 一鍵安裝成手機桌面 App</button>
       <div id="inapp-guide">
-        ⚠️ 偵測到你喺 WhatsApp 內建瀏覽器打開：<br/>
+        ⚠️ 偵測到你喺內建瀏覽器打開：<br/>
         請先按右下／右上角<strong>「用 Safari / Chrome 打開」</strong>，或複製網址：
         <button type="button" class="copy-url-btn" onclick="copyPageUrl(this)">📋 一按複製此網址</button>
       </div>
@@ -54,12 +52,9 @@
       </div>
     </div>
 
-    <!-- ==========================================
-         分頁 1：🗺️ 極簡逐步問答式導航（雙向起點對等）
-         ========================================== -->
+    <!-- 分頁 1：接單導航 -->
     <div id="tab-nav" class="tab-content active">
 
-      <!-- 步驟 1：揀選目的地或樞紐起點 -->
       <div id="wizard-step-1" class="wizard-card">
         <div class="wizard-step-badge">第 1 步（共 2–3 步）</div>
         <h2 class="wizard-question">你而家接緊邊一程？</h2>
@@ -113,36 +108,32 @@
         </div>
       </div>
 
-      <!-- 步驟 2：只問出發區或起點位置 -->
       <div id="wizard-step-2" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">第 2 步</span>
-          <button type="button" class="back-step-btn" onclick="resetWizard()">⬅ 返回重選</button>
+          <button type="button" class="back-step-btn" onclick="goBackStep()">⬅ 上一步</button>
         </div>
         <h2 class="wizard-question" id="step2-question">請揀選</h2>
         <div class="wizard-sub" id="step2-sub">唔同方向要行唔同走廊，揀啱就唔會入禁區</div>
-
         <div id="step2-options" class="choice-stack"></div>
       </div>
 
-     <!-- 步驟 3：專屬任務卡 -->
       <div id="wizard-step-3" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">✅ 專屬合法路線</span>
           <div class="wizard-nav-actions">
             <button type="button" class="back-step-btn" onclick="goBackStep()">⬅ 上一步</button>
-            <button type="button" class="back-step-btn home-step-btn" onclick="resetWizard()">🏠 重選</button>
+            <button type="button" class="back-step-btn home-step-btn" onclick="resetWizard(true)">🏠 重選</button>
           </div>
         </div>
         <h2 class="wizard-question" id="step3-title">路線標題</h2>
-
         <div class="route-alert-box" id="step3-alert"></div>
         <div id="step3-buttons" class="action-stack"></div>
       </div>
 
-    <!-- ==========================================
-         分頁 2：🚫 禁區與落客點速查表
-         ========================================== -->
+    </div>
+
+    <!-- 分頁 2：禁區規例 -->
     <div id="tab-rules" class="tab-content">
       <div class="warn-box">
         <div class="warn-title">❌ 絕對禁區黑名單（見路牌即避）</div>
@@ -176,9 +167,7 @@
       </div>
     </div>
 
-    <!-- ==========================================
-         分頁 3：⛽ 氣站・廁所・落車計數機
-         ========================================== -->
+    <!-- 分頁 3：氣站・計數 -->
     <div id="tab-tools" class="tab-content">
       <section class="section">
         <h2 class="section-title">🧮 落車附加費速算機（可給乘客核對）</h2>

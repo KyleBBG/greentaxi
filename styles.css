@@ -81,7 +81,6 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* 頂部固定列 */
 .top-sticky-bar {
   position: sticky;
   top: 0;
@@ -166,16 +165,10 @@ body {
   border-color: #34d399;
 }
 
-.container {
-  padding: 16px 14px 0;
-}
-
+.container { padding: 16px 14px 0; }
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 
-/* =========================================================
-   逐步問答式卡片（Wizard）— 極簡不花眼
-   ========================================================= */
 .wizard-card {
   background-color: var(--card-bg);
   border: 1px solid var(--border-color);
@@ -201,17 +194,9 @@ body {
   font-weight: 800;
   padding: 3px 9px;
   border-radius: 20px;
-  margin-bottom: 6px;
 }
 
-.wizard-top-bar .wizard-step-badge {
-  margin-bottom: 0;
-}
-
-.wizard-nav-actions {
-  display: flex;
-  gap: 6px;
-}
+.wizard-nav-actions { display: flex; gap: 6px; }
 
 .back-step-btn {
   background-color: var(--step-bg);
@@ -224,9 +209,7 @@ body {
   cursor: pointer;
 }
 
-.back-step-btn:active {
-  background-color: var(--step-hover);
-}
+.back-step-btn:active { background-color: var(--step-hover); }
 
 .home-step-btn {
   background-color: var(--chip-bg);
@@ -246,7 +229,6 @@ body {
   margin-bottom: 16px;
 }
 
-/* 第 1 步：大格仔目的地與樞紐起點按鈕 */
 .dest-tile-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -266,7 +248,6 @@ body {
   cursor: pointer;
   text-align: center;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.08s ease;
 }
 
 .dest-tile.tile-full {
@@ -277,20 +258,9 @@ body {
   border: 2px solid #fbbf24;
 }
 
-.dest-tile:active {
-  transform: scale(0.97);
-}
-
-.tile-icon {
-  font-size: calc(26px * var(--font-scale));
-  line-height: 1;
-}
-
-.tile-label {
-  font-size: calc(15px * var(--font-scale));
-  font-weight: 900;
-  line-height: 1.25;
-}
+.dest-tile:active { transform: scale(0.97); }
+.tile-icon { font-size: calc(26px * var(--font-scale)); line-height: 1; }
+.tile-label { font-size: calc(15px * var(--font-scale)); font-weight: 900; line-height: 1.25; }
 
 .tile-green { background-color: var(--green-btn); }
 .tile-orange { background-color: var(--orange-btn); }
@@ -298,7 +268,6 @@ body {
 .tile-blue { background-color: var(--blue-btn); }
 .tile-teal { background-color: var(--teal-btn); }
 
-/* 第 2 步：大型選項按鈕 */
 .choice-stack,
 .action-stack {
   display: flex;
@@ -335,7 +304,6 @@ body {
   color: var(--text-muted);
 }
 
-/* 第 3 步：防禁區紅字提醒與超大導航掣 */
 .route-alert-box {
   background-color: var(--warn-bg);
   border: 1.5px solid var(--warn-border);
@@ -366,10 +334,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.nav-btn:active {
-  transform: scale(0.98);
-  opacity: 0.92;
-}
+.nav-btn:active { transform: scale(0.98); opacity: 0.92; }
 
 .btn-blue { background-color: var(--blue-btn); }
 .btn-green { background-color: var(--green-btn); }
@@ -398,7 +363,6 @@ body {
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* 智能安裝橫幅 */
 #install-banner {
   display: none;
   background: linear-gradient(135deg, #065f46, #047857);
@@ -414,7 +378,6 @@ body {
 #ios-install-guide, #inapp-guide { display: none; font-size: calc(12.5px * var(--font-scale)); color: #ecfdf5; }
 .copy-url-btn { margin-top: 8px; width: 100%; background-color: #f8fafc; color: #0f172a; border: none; border-radius: 8px; padding: 9px; font-size: calc(13px * var(--font-scale)); font-weight: 800; cursor: pointer; }
 
-/* 禁區 / 合法 / 急救卡片 */
 .section { margin-bottom: 22px; }
 .section-title { font-size: calc(15.5px * var(--font-scale)); font-weight: 800; margin: 0 0 10px 2px; }
 .btn-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -434,7 +397,6 @@ body {
 .emergency-box ol { margin: 0; padding-left: 20px; font-size: calc(13.5px * var(--font-scale)); color: var(--em-text); }
 .emergency-box li { margin-bottom: 6px; }
 
-/* 落車計數機 */
 .calc-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
 .calc-total-box { background-color: var(--calc-total-bg); border: 1.5px solid #10b981; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 14px; }
 .calc-total-label { font-size: calc(12.5px * var(--font-scale)); color: var(--text-muted); }

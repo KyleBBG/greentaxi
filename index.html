@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="綠的防禁區導航" />
+  <meta name="apple-mobile-web-app-title" content="綠的導航" />
   <title>新界的士（綠的）防禁區一撳導航</title>
+  <!-- 內嵌綠色「的士」SVG App 圖示與 PWA Manifest -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>" />
+  <link id="pwa-manifest" rel="manifest" />
   <style>
     :root {
       --bg-color: #0f172a;
@@ -38,9 +42,81 @@
       line-height: 1.4;
     }
 
+    /* 智能安裝橫幅 */
+    #install-banner {
+      display: none;
+      background: linear-gradient(135deg, #065f46, #047857);
+      border: 1px solid #34d399;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .install-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .install-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ecfdf5;
+    }
+
+    .close-banner {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: #d1fae5;
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #android-install-btn {
+      display: none;
+      width: 100%;
+      background-color: #fbbf24;
+      color: #1e1b4b;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    #android-install-btn:active {
+      transform: scale(0.98);
+    }
+
+    #ios-install-guide, #inapp-guide {
+      display: none;
+      font-size: 13.5px;
+      color: #ecfdf5;
+      line-height: 1.5;
+    }
+
+    .copy-url-btn {
+      margin-top: 8px;
+      width: 100%;
+      background-color: #f8fafc;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     header {
       text-align: center;
-      padding: 10px 0 18px;
+      padding: 8px 0 18px;
       border-bottom: 1px solid var(--border-color);
       margin-bottom: 18px;
     }
@@ -191,6 +267,30 @@
 </head>
 <body>
 
+  <!-- 智能一鍵安裝提示區 -->
+  <div id="install-banner">
+    <div class="install-header">
+      <span class="install-title">📲 將「綠的導航」放入手機桌面</span>
+      <button class="close-banner" onclick="document.getElementById('install-banner').style.display='none'">關閉</button>
+    </div>
+
+    <!-- Android 一鍵安裝掣 -->
+    <button id="android-install-btn">⚡ 一鍵安裝成手機桌面 App</button>
+
+    <!-- WhatsApp 內建瀏覽器提醒 -->
+    <div id="inapp-guide">
+      ⚠️ 你依家喺 WhatsApp 入面開緊呢個網頁，無得直接加去桌面：<br/>
+      1. 請先按右下角／右上角<strong>「用 Safari / Chrome 瀏覽器打開」</strong><br/>
+      2. 或者按下面複製網址貼去 Safari / Chrome 打開：
+      <button class="copy-url-btn" onclick="copyPageUrl(this)">📋 一按複製此導航網址</button>
+    </div>
+
+    <!-- iPhone Safari 指引 -->
+    <div id="ios-install-guide">
+      • <strong>iPhone 用戶：</strong>按畫面最底正中間 <strong>「分享（方格向上箭嘴 ⬆️）」</strong> ➔ 往下滑按 <strong>「加到主畫面」</strong> 即完成！
+    </div>
+  </div>
+
   <header>
     <div class="badge">新界的士（綠的）專用</div>
     <h1>防禁區一撳即鎖導航</h1>
@@ -290,7 +390,7 @@
   </div>
 
   <div class="tip-card">
-    <h3>📲 將此網頁變成手機桌面 App</h3>
+    <h3>📲 手動將此網頁變成手機桌面 App</h3>
     <p>• <strong>iPhone (Safari)：</strong>按底部「分享（方格向上箭嘴）」➔「加到主畫面」。</p>
     <p>• <strong>Android (Chrome)：</strong>按右上角「⋮」➔「加到主畫面 / 安裝應用程式」。</p>
   </div>
@@ -299,5 +399,81 @@
     新界的士行家共享導航工具・安全駕駛・切勿超速
   </footer>
 
+  <script>
+    // 1. 動態生成 PWA Manifest（讓 Android Chrome 支援一鍵安裝按鈕）
+    const manifestData = {
+      name: "新界的士防禁區導航",
+      short_name: "綠的導航",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+    // 2. 偵測裝置與瀏覽器環境，顯示對應安裝指引
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent || navigator.vendor || window.opera;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+
+    const banner = document.getElementById('install-banner');
+    const androidBtn = document.getElementById('android-install-btn');
+    const iosGuide = document.getElementById('ios-install-guide');
+    const inappGuide = document.getElementById('inapp-guide');
+
+    // 只有在尚未安裝成桌面 App 時才顯示提示橫幅
+    if (!isStandalone) {
+      if (isInApp) {
+        banner.style.display = 'block';
+        inappGuide.style.display = 'block';
+      } else if (isIOS) {
+        banner.style.display = 'block';
+        iosGuide.style.display = 'block';
+      }
+    }
+
+    // 3. 監聽 Android Chrome 一鍵安裝事件
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone) {
+        banner.style.display = 'block';
+        androidBtn.style.display = 'block';
+        inappGuide.style.display = 'none';
+      }
+    });
+
+    androidBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          banner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    // 4. 一按複製網址功能
+    function copyPageUrl(btn) {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const originalText = btn.innerText;
+        btn.innerText = '✅ 已複製網址！請貼去 Safari / Chrome 打開';
+        btn.style.backgroundColor = '#34d399';
+        setTimeout(() => {
+          btn.innerText = originalText;
+          btn.style.backgroundColor = '#f8fafc';
+        }, 3000);
+      });
+    }
+  </script>
 </body>
 </html>

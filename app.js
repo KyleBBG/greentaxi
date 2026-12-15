@@ -76,29 +76,27 @@ function toggleAiDrawer(forceState) {
   }
 }
 
-// 5. 一鍵複製防禁區問路 Prompt 並開啟 Gemini（涵蓋全港綠的指定走廊＋純終點直達連結）
+// 5. 一鍵複製防禁區問路 Prompt 並開啟 Gemini（語音導航指令版，不輸出地圖網址）
 function copyAndOpenGemini() {
   const originInput = document.getElementById("ai-origin").value.trim();
   const destInput = document.getElementById("ai-dest").value.trim();
   const statusEl = document.getElementById("ai-status-msg");
   const btnEl = document.getElementById("ai-launch-btn");
 
-  const originText = originInput || "【請輸入起點】";
-  const destText = destInput || "【請輸入目的地】";
-  const mapsUrl = destInput
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destInput)}&travelmode=driving`
-    : "https://www.google.com/maps/dir/?api=1&destination=【目的地名稱】&travelmode=driving";
+  const originText = originInput || "[填寫起點，例如：田景邨]";
+  const destText = destInput || "[填寫終點，例如：將軍澳醫院]";
 
-  const promptText = `我係香港新界的士（綠的）司機，嚴格遵守《道路交通（車輛構造及保養）規例》新界的士許可營業區及指定走廊法例：
-• 嚴禁進入九龍及港島市區，全程唔經呈祥道、龍翔道、葵涌道、獅子山隧道、尖山隧道／青沙公路（九龍方向）、大老山隧道（九龍方向）、將軍澳隧道及將藍隧道。
-• 市區邊緣只限跟足法例指定走廊及指定落客點：(1) 荃灣站只限西樓角路；(2) 青衣機鐵站只限經青荃橋或青衣北岸公路入青敬路（禁入青衣南面長青公路）；(3) 迪士尼、機場、港珠澳大橋只限經青馬大橋或屯赤隧道往返指定交匯處；(4) 坑口站（名成街）及將軍澳醫院只限由西貢經清水灣道＋影業路出入（禁入寶琳／調景嶺／將軍澳站）；(5) 威爾斯親王醫院及順利邨走廊只限指定路線通行，市區沿途嚴禁上落客。
+  const promptText = `我係香港新界的士（綠的）司機，嚴格遵守《道路交通（公共服務車輛）規例》新界的士許可營業區及指定走廊法例：
+- 嚴禁進入九龍及港島市區，全程唔經呈祥道、龍翔道、葵涌道、獅子山隧道、尖山隧道／青沙公路（九龍方向）、大老山隧道（九龍方向）、將軍澳隧道及將藍隧道。
+- 市區邊緣只限跟足法例指定走廊及指定落客點：(1) 荃灣站只限西樓角路；(2) 青衣機鐵站只限經青荃橋或青衣北岸公路入青敬路（禁入青衣南面長青公路）；(3) 迪士尼、機場、港珠澳大橋只限經青馬大橋或屯赤隧道往返指定交匯處；(4) 坑口站（名成街）及將軍澳醫院只限由西貢經清水灣道＋影業路出入（禁入寶琳／調景嶺／將軍澳站）；(5) 威爾斯親王醫院及順利邨走廊只限指定路線通行，市區沿途嚴禁上落客。
 
-起點：${originText}，終點：${destText}。
+起點：${originText}
+終點：${destText}
 
-請用最簡潔、方便揸車睇嘅方式列出：
+請用最簡潔、方便揸車一眼睇晒嘅方式列出（請勿輸出任何地圖網址連結）：
 1) 法例可否直達及落客限制（如屬純市區禁區，請指明最接近嘅合法交界落客站）；
 2) 避開所有市區禁區嘅最短合法幹道順序同關鍵分叉路牌；
-3) 淨係俾 ${mapsUrl} 呢條純終點連結（千祈唔好加 waypoints 參數以免座標錯位兜路）。`;
+3) 俾一句可以直接對住手機 Google 語音（Hey Google／Google Maps 咪高峰）講嘅簡短廣東話導航指令（格式例如：「導航去[合法終點]，途經[1至2個最關鍵新界分水嶺幹道/地標]」），以鎖死合法路線、防止系統自動帶去九龍市區；如果該終點屬純市區禁區，指令終點請自動改為最接近嘅合法交界落客站。`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(promptText).catch(() => fallbackCopyText(promptText));

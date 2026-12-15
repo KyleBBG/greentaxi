@@ -55,72 +55,77 @@
     </div>
 
     <!-- ==========================================
-         分頁 1：🗺️ 極簡 3 步問答式導航（同一時間只顯示一步）
+         分頁 1：🗺️ 極簡逐步問答式導航（去程 / 回程分開）
          ========================================== -->
     <div id="tab-nav" class="tab-content active">
 
-      <!-- 步驟 1：只問目的地（大圖示格仔，一目了然） -->
+      <!-- 步驟 1：只問目的地或回程出車 -->
       <div id="wizard-step-1" class="wizard-card">
         <div class="wizard-step-badge">第 1 步（共 2–3 步）</div>
-        <h2 class="wizard-question">乘客要去邊度？</h2>
-        <div class="wizard-sub">揀選目的地，系統自動幫你避開市區禁區</div>
+        <h2 class="wizard-question">你而家係去邊度，定係剛落完客出返嚟？</h2>
+        <div class="wizard-sub">揀選目的地或「回程出車」，系統自動避開市區禁區</div>
 
         <div class="dest-tile-grid">
           <button type="button" class="dest-tile tile-green" onclick="pickCategory('airport')">
             <span class="tile-icon">✈️</span>
-            <span class="tile-label">香港國際機場</span>
+            <span class="tile-label">去：香港國際機場</span>
           </button>
 
           <button type="button" class="dest-tile tile-orange" onclick="pickCategory('hzmb')">
             <span class="tile-icon">🌉</span>
-            <span class="tile-label">港珠澳大橋口岸</span>
+            <span class="tile-label">去：港珠澳大橋口岸</span>
           </button>
 
           <button type="button" class="dest-tile tile-purple" onclick="pickCategory('disney')">
             <span class="tile-icon">🎢</span>
-            <span class="tile-label">香港迪士尼樂園</span>
+            <span class="tile-label">去：香港迪士尼樂園</span>
           </button>
 
           <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tko')">
             <span class="tile-icon">🏥</span>
-            <span class="tile-label">將軍澳醫院 / 坑口</span>
+            <span class="tile-label">去：將軍澳醫院 / 坑口</span>
           </button>
 
           <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tsingyi')">
             <span class="tile-icon">🚇</span>
-            <span class="tile-label">青衣機鐵站</span>
+            <span class="tile-label">去：青衣機鐵站</span>
           </button>
 
           <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tsuenwan')">
             <span class="tile-icon">🚇</span>
-            <span class="tile-label">荃灣站（西樓角路）</span>
+            <span class="tile-label">去：荃灣站（西樓角路）</span>
           </button>
 
           <button type="button" class="dest-tile tile-blue" onclick="pickCategory('borders')">
             <span class="tile-icon">🛂</span>
-            <span class="tile-label">深圳灣 / 福田 / 皇崗</span>
+            <span class="tile-label">去：深圳灣 / 福田 / 皇崗</span>
           </button>
 
           <button type="button" class="dest-tile tile-teal" onclick="pickCategory('hospitals')">
             <span class="tile-icon">🏥</span>
-            <span class="tile-label">新界區內四大醫院</span>
+            <span class="tile-label">去：新界區內四大醫院</span>
+          </button>
+
+          <button type="button" class="dest-tile tile-orange tile-full" onclick="pickCategory('return_trip')">
+            <span class="tile-icon">🔙</span>
+            <span class="tile-label">剛落完客（出返新界・回程專用）</span>
           </button>
         </div>
       </div>
 
-      <!-- 步驟 2：只問出發區域（僅在需要分東/西線時出現） -->
+      <!-- 步驟 2：只問出發區或落客點 -->
       <div id="wizard-step-2" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">第 2 步</span>
           <button type="button" class="back-step-btn" onclick="resetWizard()">⬅ 返回重選</button>
         </div>
-        <h2 class="wizard-question" id="step2-question">你而家喺邊一區出發？</h2>
-        <div class="wizard-sub" id="step2-sub">唔同區域要行唔同走廊，揀啱就唔會入禁區</div>
+        <h2 class="wizard-question" id="step2-question">請揀選</h2>
+        <div class="wizard-sub" id="step2-sub">唔同方向要行唔同走廊，揀啱就唔會入禁區</div>
 
         <div id="step2-options" class="choice-stack"></div>
       </div>
 
-      <!-- 步驟 3：專屬任務卡（只顯示該程要撳嘅 1–2 粒超大按鈕） -->
+      <!-- 步驟 3：專屬任務卡（只顯示該程要撳嘅超大按鈕） -->
       <div id="wizard-step-3" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">✅ 專屬合法路線</span>
@@ -128,10 +133,7 @@
         </div>
         <h2 class="wizard-question" id="step3-title">路線標題</h2>
 
-        <!-- 關鍵防禁區紅字提醒 -->
         <div class="route-alert-box" id="step3-alert"></div>
-
-        <!-- 該程專屬導航按鈕區 -->
         <div id="step3-buttons" class="action-stack"></div>
       </div>
 

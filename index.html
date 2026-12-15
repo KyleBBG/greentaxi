@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="綠的防禁區導航" />
+  <title>新界的士（綠的）防禁區一撳導航</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --blue-btn: #1d4ed8;
+      --blue-active: #1e40af;
+      --green-btn: #047857;
+      --green-active: #065f46;
+      --orange-btn: #c2410c;
+      --orange-active: #9a3412;
+      --warn-bg: #450a0a;
+      --warn-border: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #10b981;
+      color: #022c22;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-decoration: none;
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      transition: transform 0.08s ease, opacity 0.1s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .btn-blue { background-color: var(--blue-btn); }
+    .btn-blue:active { background-color: var(--blue-active); }
+
+    .btn-green { background-color: var(--green-btn); }
+    .btn-green:active { background-color: var(--green-active); }
+
+    .btn-orange { background-color: var(--orange-btn); }
+    .btn-orange:active { background-color: var(--orange-active); }
+
+    .btn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .arrow {
+      font-size: 18px;
+      opacity: 0.85;
+    }
+
+    .btn-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .warn-box {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+
+    .warn-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fca5a5;
+      margin: 0 0 6px;
+    }
+
+    .warn-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #fecaca;
+    }
+
+    .warn-box li {
+      margin-bottom: 4px;
+    }
+
+    .tip-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .tip-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #f8fafc;
+    }
+
+    .tip-card p {
+      margin: 4px 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">新界的士（綠的）專用</div>
+    <h1>防禁區一撳即鎖導航</h1>
+    <p class="subtitle">已用真實行車線鎖死合法隧道及走廊・直接點擊跳轉地圖</p>
+  </header>
+
+  <!-- 一、陸路口岸 -->
+  <section class="section">
+    <h2 class="section-title">🛂 一、陸路口岸（自動由當前位置出發）</h2>
+    <div class="btn-grid">
+      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/yQMHQ6rxcMbMhZFW9" target="_blank" rel="noopener">
+        <div class="btn-top"><span>🌉 深圳灣口岸</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">直達深圳灣口岸的士落客區</div>
+      </a>
+
+      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/vgYmeAQvuksfeFJ28" target="_blank" rel="noopener">
+        <div class="btn-top"><span>🚇 福田口岸（新界西出發）</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">落馬洲支線管制站・屯門／元朗／天水圍方向</div>
+      </a>
+
+      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/KkSTCccusZBqpQkG7" target="_blank" rel="noopener">
+        <div class="btn-top"><span>🚇 福田口岸（新界東出發）</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">落馬洲支線管制站・沙田／馬鞍山／大埔／北區方向</div>
+      </a>
+
+      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/VbbRRMxu5d4n9npk7" target="_blank" rel="noopener">
+        <div class="btn-top"><span>🛂 新皇崗口岸（新界西出發）</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">落馬洲管制站・屯門／元朗／天水圍方向</div>
+      </a>
+
+      <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/JNrENzgN2qzPNQME9" target="_blank" rel="noopener">
+        <div class="btn-top"><span>🛂 新皇崗口岸（新界東出發）</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">落馬洲管制站・沙田／馬鞍山／大埔／北區方向</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 二、香港國際機場 -->
+  <section class="section">
+    <h2 class="section-title">✈️ 二、香港國際機場（新界東／西來回）</h2>
+    <div class="btn-grid">
+      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/u78JXXpus9emyC2X7" target="_blank" rel="noopener">
+        <div class="btn-top"><span>新界東 ➔ 機場</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死城門隧道 + 象鼻山 + 汀九橋 + 青馬（嚴禁尖山）</div>
+      </a>
+
+      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/Hw9TQmgMhfUeMYZRA" target="_blank" rel="noopener">
+        <div class="btn-top"><span>機場 ➔ 新界東</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死北大嶼山 + 青馬 + 汀九橋 + 象鼻山 + 城門 + 大埔公路</div>
+      </a>
+
+      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/9qBTWsHbhDpim7CN7" target="_blank" rel="noopener">
+        <div class="btn-top"><span>新界西 ➔ 機場</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
+      </a>
+
+      <a class="nav-btn btn-green" href="https://maps.app.goo.gl/4yQKNYUfQ9imjs14A" target="_blank" rel="noopener">
+        <div class="btn-top"><span>機場 ➔ 新界西</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 三、港珠澳大橋香港口岸 -->
+  <section class="section">
+    <h2 class="section-title">🌉 三、港珠澳大橋香港口岸（來回）</h2>
+    <div class="btn-grid">
+      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/tJFBfdHLYs7aMuyg9" target="_blank" rel="noopener">
+        <div class="btn-top"><span>新界東 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死城門 + 象鼻山 + 青荃橋 + 青衣北岸 + 青馬 + 順朗路</div>
+      </a>
+
+      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/fSPMnxP5qD9nq2jt6" target="_blank" rel="noopener">
+        <div class="btn-top"><span>港珠澳大橋 ➔ 新界東</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死順朗路 + 青馬 + 青衣北岸 + 青荃橋 + 象鼻山 + 城門</div>
+      </a>
+
+      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/azsajemNUXS1FuDJA" target="_blank" rel="noopener">
+        <div class="btn-top"><span>新界西 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死屯門赤鱲角隧道 + 順朗路</div>
+      </a>
+
+      <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/r6UjA86B7Vr48eEZ8" target="_blank" rel="noopener">
+        <div class="btn-top"><span>港珠澳大橋 ➔ 新界西</span><span class="arrow">➔</span></div>
+        <div class="btn-sub">鎖死順朗路 + 屯門赤鱲角隧道</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 警示與貼士 -->
+  <div class="warn-box">
+    <div class="warn-title">⚠️ 發車保命口訣（嚴防誤入禁區）</div>
+    <ul>
+      <li>任何時候見到導航彈出<strong>「尖山 / 青沙公路」、「葵涌道」、「呈祥道」</strong>或<strong>「沙田市中心」</strong>，即刻唔跟得！</li>
+      <li><strong>改屋苑名：</strong>入到地圖後直接改最頂（起點）或最底（終點）地標名，中間鎖死咗嘅白點會保留，一樣唔會行錯。</li>
+    </ul>
+  </div>
+
+  <div class="tip-card">
+    <h3>📲 將此網頁變成手機桌面 App</h3>
+    <p>• <strong>iPhone (Safari)：</strong>按底部「分享（方格向上箭嘴）」➔「加到主畫面」。</p>
+    <p>• <strong>Android (Chrome)：</strong>按右上角「⋮」➔「加到主畫面 / 安裝應用程式」。</p>
+  </div>
+
+  <footer>
+    新界的士行家共享導航工具・安全駕駛・切勿超速
+  </footer>
+
+</body>
+</html>

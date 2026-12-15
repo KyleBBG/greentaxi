@@ -76,22 +76,29 @@ function toggleAiDrawer(forceState) {
   }
 }
 
-// 5. 一鍵複製防禁區問路 Prompt 並開啟 Gemini（避免 waypoints 座標錯位兜路）
+// 5. 一鍵複製防禁區問路 Prompt 並開啟 Gemini（涵蓋全港綠的指定走廊＋純終點直達連結）
 function copyAndOpenGemini() {
   const originInput = document.getElementById("ai-origin").value.trim();
   const destInput = document.getElementById("ai-dest").value.trim();
   const statusEl = document.getElementById("ai-status-msg");
   const btnEl = document.getElementById("ai-launch-btn");
 
-  const originText = originInput || "【輸入目前位置／屋苑／地標】";
-  const destText = destInput || "【輸入目的地／車站／醫院】";
+  const originText = originInput || "【請輸入起點】";
+  const destText = destInput || "【請輸入目的地】";
+  const mapsUrl = destInput
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destInput)}&travelmode=driving`
+    : "https://www.google.com/maps/dir/?api=1&destination=【目的地名稱】&travelmode=driving";
 
-  const promptText = `我係香港新界的士（綠的）司機，必須嚴格遵守《道路交通（車輛構造及保養）規例》及新界的士許可營業區法例。
-我而家喺 ${originText}，要去 ${destText}。
-請用最簡潔、方便我揸車睇嘅方式答我：
-1. 【去唔去得】：確認目的地係咪新界的士許可區或合法指定走廊／落客點；如果唔去得，講明最接近嘅合法交界落客站。
-2. 【最短合法路線（不兜路）】：列出由起點去終點最直接、車資最平嘅合法幹道順序，並用 ⚠️ 標明邊個分叉位最易行錯入市區禁區（例如尖山隧道、獅子山隧道、大老山隧道九龍方向、葵涌道、呈祥道、龍翔道、將軍澳隧道等），教我睇邊個路牌轉彎。
-3. 【直接導航連結】：請只用純終點格式 https://www.google.com/maps/dir/?api=1&destination=目的地名稱&travelmode=driving 生成一條直達連結（千祈唔好加 waypoints 參數，以免座標插錯對面線導致兜路，我自己會跟住你第 2 點講嘅路牌轉入合法幹道）。`;
+  const promptText = `我係香港新界的士（綠的）司機，嚴格遵守《道路交通（車輛構造及保養）規例》新界的士許可營業區及指定走廊法例：
+• 嚴禁進入九龍及港島市區，全程唔經呈祥道、龍翔道、葵涌道、獅子山隧道、尖山隧道／青沙公路（九龍方向）、大老山隧道（九龍方向）、將軍澳隧道及將藍隧道。
+• 市區邊緣只限跟足法例指定走廊及指定落客點：(1) 荃灣站只限西樓角路；(2) 青衣機鐵站只限經青荃橋或青衣北岸公路入青敬路（禁入青衣南面長青公路）；(3) 迪士尼、機場、港珠澳大橋只限經青馬大橋或屯赤隧道往返指定交匯處；(4) 坑口站（名成街）及將軍澳醫院只限由西貢經清水灣道＋影業路出入（禁入寶琳／調景嶺／將軍澳站）；(5) 威爾斯親王醫院及順利邨走廊只限指定路線通行，市區沿途嚴禁上落客。
+
+起點：${originText}，終點：${destText}。
+
+請用最簡潔、方便揸車睇嘅方式列出：
+1) 法例可否直達及落客限制（如屬純市區禁區，請指明最接近嘅合法交界落客站）；
+2) 避開所有市區禁區嘅最短合法幹道順序同關鍵分叉路牌；
+3) 淨係俾 ${mapsUrl} 呢條純終點連結（千祈唔好加 waypoints 參數以免座標錯位兜路）。`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(promptText).catch(() => fallbackCopyText(promptText));
@@ -106,22 +113,6 @@ function copyAndOpenGemini() {
     window.open("https://gemini.google.com/app", "_blank", "noopener");
     btnEl.textContent = "📋 一鍵複製指令 ➔ 打開 Gemini 問路";
   }, 450);
-}
-
-function fallbackCopyText(text) {
-  const textArea = document.createElement("textarea");
-  textArea.value = text;
-  textArea.style.position = "fixed";
-  textArea.style.opacity = "0";
-  document.body.appendChild(textArea);
-  textArea.focus();
-  textArea.select();
-  try {
-    document.execCommand("copy");
-  } catch (err) {
-    console.error("Copy failed", err);
-  }
-  document.body.removeChild(textArea);
 }
 
 // 6. 智能安裝提示偵測

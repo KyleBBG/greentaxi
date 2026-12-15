@@ -231,7 +231,7 @@ body {
   margin-bottom: 16px;
 }
 
-/* 第 1 步：大格仔目的地與回程按鈕 */
+/* 第 1 步：大格仔目的地與樞紐起點按鈕 */
 .dest-tile-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

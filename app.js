@@ -1,58 +1,182 @@
-// 1. 字體大小與光暗模式初始化及切換
-const STORAGE_THEME_KEY = 'nt_taxi_theme';
-const STORAGE_FONT_KEY = 'nt_taxi_font';
-
-function applySavedPreferences() {
-  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
-  const savedFont = localStorage.getItem(STORAGE_FONT_KEY) || 'medium';
-  setTheme(savedTheme, false);
-  setFontSize(savedFont, false);
-}
-
-function setTheme(theme, save = true) {
-  document.documentElement.setAttribute('data-theme', theme);
-  const btn = document.getElementById('theme-toggle-btn');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-
-  if (theme === 'light') {
-    btn.innerText = '🌙 暗';
-    if (metaTheme) metaTheme.setAttribute('content', '#f1f5f9');
-  } else {
-    btn.innerText = '☀️ 光';
-    if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
+// 1. PWA Manifest 動態注入
+(function initManifest() {
+  const manifestData = {
+    name: "新界的士（綠的）防禁區導航",
+    short_name: "綠的導航",
+    start_url: window.location.href,
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [{
+      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>",
+      sizes: "192x192",
+      type: "image/svg+xml"
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
+  const manifestEl = document.getElementById("pwa-manifest");
+  if (manifestEl) {
+    manifestEl.setAttribute("href", URL.createObjectURL(blob));
   }
+})();
 
-  if (save) {
-    localStorage.setItem(STORAGE_THEME_KEY, theme);
-  }
+// 2. 顯示設定（字體大小與光暗模式記憶）
+function setFontSize(size) {
+  document.documentElement.setAttribute("data-font", size);
+  localStorage.setItem("gtaxi_font", size);
+  document.querySelectorAll(".font-switch .mini-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-font-size") === size);
+  });
 }
 
 function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme') || 'dark';
-  setTheme(current === 'dark' ? 'light' : 'dark');
+  const current = document.documentElement.getAttribute("data-theme") || "dark";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
 }
 
-function setFontSize(size, save = true) {
-  document.documentElement.setAttribute('data-font', size);
-  document.querySelectorAll('[data-font-size]').forEach((btn) => {
-    btn.classList.toggle('active', btn.getAttribute('data-font-size') === size);
-  });
-  if (save) {
-    localStorage.setItem(STORAGE_FONT_KEY, size);
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("gtaxi_theme", theme);
+  const btn = document.getElementById("theme-toggle-btn");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (btn) btn.textContent = theme === "dark" ? "☀️ 光" : "🌙 暗";
+  if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0f172a" : "#f8fafc");
+}
+
+(function restoreDisplayPrefs() {
+  const savedFont = localStorage.getItem("gtaxi_font") || "medium";
+  const savedTheme = localStorage.getItem("gtaxi_theme") || "dark";
+  setFontSize(savedFont);
+  applyTheme(savedTheme);
+})();
+
+// 3. 分頁切換
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll(".tab-content").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
+  document.getElementById("tab-" + tabName).classList.add("active");
+  btnEl.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// 4. 全域 AI 問路抽屜開關（3 個分頁通用）
+function toggleAiDrawer(forceState) {
+  const drawer = document.getElementById("global-ai-drawer");
+  const toggleBtn = document.getElementById("ai-drawer-toggle");
+  if (!drawer || !toggleBtn) return;
+
+  const shouldOpen = typeof forceState === "boolean" ? forceState : !drawer.classList.contains("open");
+  drawer.classList.toggle("open", shouldOpen);
+  toggleBtn.classList.toggle("active", shouldOpen);
+
+  if (shouldOpen) {
+    const originInput = document.getElementById("ai-origin");
+    if (originInput) originInput.focus();
   }
 }
 
-// 2. 3 大分頁切換
-function switchTab(tabId, btnEl) {
-  document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach((el) => el.classList.remove('active'));
-  document.getElementById('tab-' + tabId).classList.add('active');
-  btnEl.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+// 5. 一鍵複製防禁區問路 Prompt 並開啟 Gemini
+function copyAndOpenGemini() {
+  const originInput = document.getElementById("ai-origin").value.trim();
+  const destInput = document.getElementById("ai-dest").value.trim();
+  const statusEl = document.getElementById("ai-status-msg");
+  const btnEl = document.getElementById("ai-launch-btn");
+
+  const originText = originInput || "【輸入目前位置／屋苑／地標】";
+  const destText = destInput || "【輸入目的地／車站／醫院】";
+
+  const promptText = `我係香港新界的士（綠的）司機，必須嚴格遵守《道路交通（車輛構造及保養）規例》及新界的士許可營業區法例。
+我而家喺 ${originText}，要去 ${destText}。
+請幫我：
+1. 判斷合法性：確認目的地係咪新界的士許可區或合法指定走廊／落客點；如果唔去得，請講明最接近嘅合法交界落客站。
+2. 規劃合法兼最短車資路線：列出完整必經幹道及隧道，嚴禁行經尖山隧道、獅子山隧道、大老山隧道（九龍方向）、葵涌道、呈祥道、龍翔道、將軍澳隧道等市區禁區，並比較邊條合法走廊最省里數（對乘客最平）。
+3. 直接生成 Google Maps 導航連結：請用 https://www.google.com/maps/dir/?api=1&origin=...&destination=...&waypoints=...&travelmode=driving 格式，將關鍵合法走廊（例如城門隧道、汀九橋、青衣北岸公路、西沙路、影業路等）寫入 waypoints 參數鎖死路線，俾一條我撳入去就可以直接開始導航嘅連結！`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(promptText).catch(() => fallbackCopyText(promptText));
+  } else {
+    fallbackCopyText(promptText);
+  }
+
+  btnEl.textContent = "✅ 已複製指令！正在打開 Gemini...";
+  statusEl.textContent = "💡 進入 Gemini 後，喺輸入框「長按 ➔ 貼上 ➔ 送出」即可！";
+
+  setTimeout(() => {
+    window.open("https://gemini.google.com/app", "_blank", "noopener");
+    btnEl.textContent = "📋 一鍵複製指令 ➔ 打開 Gemini 問路";
+  }, 450);
 }
 
-// 3. 落車附加費速算機
-const calcState = {
+function fallbackCopyText(text) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.position = "fixed";
+  textArea.style.opacity = "0";
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    document.execCommand("copy");
+  } catch (err) {
+    console.error("Copy failed", err);
+  }
+  document.body.removeChild(textArea);
+}
+
+// 6. 智能安裝提示偵測
+let deferredPrompt;
+(function checkInstallEnvironment() {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+
+  const banner = document.getElementById("install-banner");
+  if (!banner) return;
+
+  if (isInApp) {
+    banner.style.display = "block";
+    document.getElementById("inapp-guide").style.display = "block";
+  } else if (isIOS) {
+    banner.style.display = "block";
+    document.getElementById("ios-install-guide").style.display = "block";
+  }
+})();
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById("install-banner");
+  const btn = document.getElementById("android-install-btn");
+  if (banner && btn) {
+    banner.style.display = "block";
+    btn.style.display = "block";
+    btn.onclick = async () => {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.style.display = "none";
+    };
+  }
+});
+
+function copyPageUrl(btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(window.location.href).catch(() => fallbackCopyText(window.location.href));
+  } else {
+    fallbackCopyText(window.location.href);
+  }
+  btn.textContent = "✅ 已複製！請打開 Safari 或 Chrome 貼上";
+  setTimeout(() => {
+    btn.textContent = "📋 一按複製此導航網址";
+  }, 3000);
+}
+
+// 7. 落車附加費速算機邏輯
+const state = {
   luggage: 0,
   pet: 0,
   call: 0,
@@ -60,19 +184,32 @@ const calcState = {
 };
 
 function changeCount(type, delta) {
-  calcState[type] = Math.max(0, calcState[type] + delta);
-  document.getElementById('val-' + type).innerText = calcState[type];
+  state[type] = Math.max(0, state[type] + delta);
+  if (type === "call" && state.call > 1) state.call = 1;
+  document.getElementById("val-" + type).textContent = state[type];
   renderCalc();
 }
 
-function toggleTunnel(id, price, label) {
-  const chip = document.getElementById('chip-' + id);
-  if (calcState.tunnels[id]) {
-    delete calcState.tunnels[id];
-    chip.classList.remove('selected');
+function toggleTunnel(key, fee, label) {
+  const chip = document.getElementById("chip-" + key);
+  if (state.tunnels[key]) {
+    delete state.tunnels[key];
+    chip.classList.remove("selected");
   } else {
-    calcState.tunnels[id] = { price, label };
-    chip.classList.add('selected');
+    if (key.startsWith("shingmun")) {
+      delete state.tunnels["shingmun-single"];
+      delete state.tunnels["shingmun-round"];
+      document.getElementById("chip-shingmun-single").classList.remove("selected");
+      document.getElementById("chip-shingmun-round").classList.remove("selected");
+    }
+    if (key.startsWith("tates")) {
+      delete state.tunnels["tates-single"];
+      delete state.tunnels["tates-round"];
+      document.getElementById("chip-tates-single").classList.remove("selected");
+      document.getElementById("chip-tates-round").classList.remove("selected");
+    }
+    state.tunnels[key] = { fee, label };
+    chip.classList.add("selected");
   }
   renderCalc();
 }
@@ -81,116 +218,38 @@ function renderCalc() {
   let total = 0;
   const parts = [];
 
-  if (calcState.luggage > 0) {
-    const sub = calcState.luggage * 6;
-    total += sub;
-    parts.push(`行李 ${calcState.luggage} 件 ($${sub})`);
+  if (state.luggage > 0) {
+    const cost = state.luggage * 6;
+    total += cost;
+    parts.push(`行李 ${state.luggage} 件 ($${cost})`);
   }
-  if (calcState.pet > 0) {
-    const sub = calcState.pet * 5;
-    total += sub;
-    parts.push(`動物 ${calcState.pet} 隻 ($${sub})`);
+  if (state.pet > 0) {
+    const cost = state.pet * 5;
+    total += cost;
+    parts.push(`動物 ${state.pet} 隻 ($${cost})`);
   }
-  if (calcState.call > 0) {
-    const sub = calcState.call * 5;
-    total += sub;
-    parts.push(`電召 ($${sub})`);
+  if (state.call > 0) {
+    total += 5;
+    parts.push("電召 ($5)");
   }
-
-  Object.values(calcState.tunnels).forEach((t) => {
-    total += t.price;
+  Object.values(state.tunnels).forEach((t) => {
+    total += t.fee;
     parts.push(t.label);
   });
 
-  document.getElementById('calc-total').innerText = `HK$ ${total}`;
-  document.getElementById('calc-breakdown').innerText =
-    parts.length > 0 ? parts.join(' ＋ ') : '未選擇任何附加項目';
+  document.getElementById("calc-total").textContent = "HK$ " + total;
+  document.getElementById("calc-breakdown").textContent =
+    parts.length > 0 ? parts.join(" ＋ ") : "未選擇任何附加項目";
 }
 
 function resetCalc() {
-  calcState.luggage = 0;
-  calcState.pet = 0;
-  calcState.call = 0;
-  calcState.tunnels = {};
-  document.getElementById('val-luggage').innerText = '0';
-  document.getElementById('val-pet').innerText = '0';
-  document.getElementById('val-call').innerText = '0';
-  document.querySelectorAll('.toggle-chip').forEach((el) => el.classList.remove('selected'));
+  state.luggage = 0;
+  state.pet = 0;
+  state.call = 0;
+  state.tunnels = {};
+  ["luggage", "pet", "call"].forEach((k) => {
+    document.getElementById("val-" + k).textContent = "0";
+  });
+  document.querySelectorAll(".toggle-chip").forEach((c) => c.classList.remove("selected"));
   renderCalc();
 }
-
-// 4. PWA Manifest 與一鍵安裝提示
-function initInstallBanner() {
-  const manifestData = {
-    name: '新界的士防禁區導航',
-    short_name: '綠的導航',
-    start_url: window.location.href,
-    display: 'standalone',
-    background_color: '#0f172a',
-    theme_color: '#0f172a',
-    icons: [{
-      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>",
-      sizes: '192x192',
-      type: 'image/svg+xml'
-    }]
-  };
-  const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-  document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
-
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const ua = navigator.userAgent || navigator.vendor || window.opera;
-  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-  const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
-
-  const banner = document.getElementById('install-banner');
-  const androidBtn = document.getElementById('android-install-btn');
-  const iosGuide = document.getElementById('ios-install-guide');
-  const inappGuide = document.getElementById('inapp-guide');
-
-  if (!isStandalone) {
-    if (isInApp) {
-      banner.style.display = 'block';
-      inappGuide.style.display = 'block';
-    } else if (isIOS) {
-      banner.style.display = 'block';
-      iosGuide.style.display = 'block';
-    }
-  }
-
-  let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (!isStandalone) {
-      banner.style.display = 'block';
-      androidBtn.style.display = 'block';
-      inappGuide.style.display = 'none';
-    }
-  });
-
-  androidBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      banner.style.display = 'none';
-    }
-    deferredPrompt = null;
-  });
-}
-
-function copyPageUrl(btn) {
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    const originalText = btn.innerText;
-    btn.innerText = '✅ 已複製網址！請貼去 Safari / Chrome 打開';
-    btn.style.backgroundColor = '#34d399';
-    setTimeout(() => {
-      btn.innerText = originalText;
-      btn.style.backgroundColor = '#f8fafc';
-    }, 3000);
-  });
-}
-
-applySavedPreferences();
-initInstallBanner();

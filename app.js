@@ -57,10 +57,10 @@ function switchTab(tabName, btnEl) {
 // 分水嶺座標與背景 GPS 圍欄自動提醒引擎
 // =========================================================
 const WAYPOINT_COORDS = {
-  "城門隧道收費廣場": { lat: 22.3822, lng: 114.1485, radius: 480 },
-  "青荃橋": { lat: 22.3635, lng: 114.1098, radius: 450 },
-  "西貢市中心": { lat: 22.3818, lng: 114.2735, radius: 550 },
-  "影業路": { lat: 22.3185, lng: 114.2645, radius: 400 }
+  "城門隧道收費廣場": { lat: 22.3822, lng: 114.1485, radius: 750 },
+  "青荃橋": { lat: 22.3635, lng: 114.1098, radius: 700 },
+  "西貢市中心": { lat: 22.3818, lng: 114.2735, radius: 800 },
+  "影業路": { lat: 22.3185, lng: 114.2645, radius: 650 }
 };
 
 let waypointWatchId = null;

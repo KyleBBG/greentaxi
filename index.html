@@ -52,72 +52,42 @@
       </div>
     </div>
 
-    <!-- 分頁 1：接單導航 -->
+    <!-- 分頁 1：接單導航（2 大起點入口） -->
     <div id="tab-nav" class="tab-content active">
 
+      <!-- 第 1 步：只有兩個超大入口（起點喺邊度） -->
       <div id="wizard-step-1" class="wizard-card">
-        <div class="wizard-step-badge">第 1 步（共 2–3 步）</div>
-        <h2 class="wizard-question">你而家接緊邊一程？</h2>
-        <div class="wizard-sub">揀選目的地或「由樞紐出發」，系統自動避開市區禁區</div>
+        <div class="wizard-step-badge">第 1 步</div>
+        <h2 class="wizard-question">你而家架車喺邊度出發？</h2>
+        <div class="wizard-sub">先揀起點位置，去程同回程分開唔會按錯</div>
 
-        <div class="dest-tile-grid">
-          <button type="button" class="dest-tile tile-green" onclick="pickCategory('airport')">
-            <span class="tile-icon">✈️</span>
-            <span class="tile-label">去：香港國際機場</span>
+        <div class="entry-two-stack">
+          <button type="button" class="entry-big-btn entry-orange" onclick="selectStartMode('from_hubs')">
+            <div class="entry-badge">起點喺樞紐 / 邊緣站</div>
+            <div class="entry-title">✈️ 起點喺：機場 / 大橋 / 迪士尼 / 將軍澳 / 青衣 / 荃灣</div>
+            <div class="entry-desc">喺上述地方接單出發，去新界東或新界西各區 ➔</div>
           </button>
 
-          <button type="button" class="dest-tile tile-orange" onclick="pickCategory('hzmb')">
-            <span class="tile-icon">🌉</span>
-            <span class="tile-label">去：港珠澳大橋口岸</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-purple" onclick="pickCategory('disney')">
-            <span class="tile-icon">🎢</span>
-            <span class="tile-label">去：香港迪士尼樂園</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tko')">
-            <span class="tile-icon">🏥</span>
-            <span class="tile-label">去：將軍澳醫院 / 坑口</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tsingyi')">
-            <span class="tile-icon">🚇</span>
-            <span class="tile-label">去：青衣機鐵站</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-purple" onclick="pickCategory('tsuenwan')">
-            <span class="tile-icon">🚇</span>
-            <span class="tile-label">去：荃灣站（西樓角路）</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-blue" onclick="pickCategory('borders')">
-            <span class="tile-icon">🛂</span>
-            <span class="tile-label">去：深圳灣 / 福田 / 皇崗</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-teal" onclick="pickCategory('hospitals')">
-            <span class="tile-icon">🏥</span>
-            <span class="tile-label">去：新界區內四大醫院</span>
-          </button>
-
-          <button type="button" class="dest-tile tile-orange tile-full" onclick="pickCategory('from_hubs')">
-            <span class="tile-icon">🚕</span>
-            <span class="tile-label">起點喺：機場 / 大橋 / 迪士尼 / 將軍澳 / 青衣 / 荃灣</span>
+          <button type="button" class="entry-big-btn entry-green" onclick="selectStartMode('to_hubs')">
+            <div class="entry-badge">起點喺新界各區</div>
+            <div class="entry-title">🏘️ 起點喺：新界市區 / 屋苑（去機場・醫院・口岸・邊緣站）</div>
+            <div class="entry-desc">喺沙田／大埔／北區／屯門／元朗等新界區接單出發 ➔</div>
           </button>
         </div>
       </div>
 
+      <!-- 第 2 步：揀目的地（若起點喺新界）或揀具體起點（若起點喺樞紐） -->
       <div id="wizard-step-2" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
-          <span class="wizard-step-badge">第 2 步</span>
+          <span class="wizard-step-badge" id="step2-badge">第 2 步</span>
           <button type="button" class="back-step-btn" onclick="goBackStep()">⬅ 上一步</button>
         </div>
         <h2 class="wizard-question" id="step2-question">請揀選</h2>
-        <div class="wizard-sub" id="step2-sub">唔同方向要行唔同走廊，揀啱就唔會入禁區</div>
+        <div class="wizard-sub" id="step2-sub">揀啱方向，系統自動鎖死合法走廊</div>
         <div id="step2-options" class="choice-stack"></div>
       </div>
 
+      <!-- 第 3 步：專屬任務卡（先授權 GPS/通知，再跳 Google Maps） -->
       <div id="wizard-step-3" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">✅ 專屬合法路線</span>

@@ -7,19 +7,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="綠的導航" />
-  <title>新界的士（綠的）防禁區導航及新手實戰工具箱</title>
+  <title>新界的士（綠的）專屬防禁區實時導航</title>
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>" />
   <link id="pwa-manifest" rel="manifest" />
+  <!-- Leaflet 免費開源地圖引擎 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- 頂部固定導覽、AI 問路快捷鍵、顯示設定與 3 大分頁 -->
+  <!-- 頂部固定導覽與顯示設定 -->
   <div class="top-sticky-bar">
     <div class="app-brand">
-      <div class="brand-title">🚖 綠的導航</div>
+      <div class="brand-title">🚖 綠的專屬導航</div>
       <div class="display-controls">
-        <button type="button" class="mini-btn ai-top-btn" id="ai-drawer-toggle" onclick="toggleAiDrawer()">🤖 AI問路</button>
+        <button type="button" class="mini-btn voice-btn active" id="voice-toggle-btn" onclick="toggleVoice()">🔊 語音開</button>
         <div class="font-switch" role="group" aria-label="字體大小">
           <button type="button" class="mini-btn" data-font-size="small" onclick="setFontSize('small')">細</button>
           <button type="button" class="mini-btn active" data-font-size="medium" onclick="setFontSize('medium')">中</button>
@@ -29,26 +31,9 @@
       </div>
     </div>
 
-    <!-- 全域 AI 問路抽屜（3 個分頁通用，隨時一按展開/收合） -->
-    <div id="global-ai-drawer" class="ai-drawer">
-      <div class="ai-drawer-header">
-        <span class="ai-helper-title">🤖 唔熟路？一鍵複製指令問 Gemini</span>
-        <button type="button" class="close-ai-btn" onclick="toggleAiDrawer(false)">收起 ✕</button>
-      </div>
-      <div class="ai-helper-desc">輸入起點同目的地（可留空），按掣即自動複製防禁區指令並打開 Gemini，入去「貼上」就問得：</div>
-      <div class="ai-input-group">
-        <input type="text" id="ai-origin" class="ai-input" placeholder="起點（例如：天水圍嘉湖山莊 / 留空手動填）" />
-        <input type="text" id="ai-dest" class="ai-input" placeholder="目的地（例如：將軍澳醫院 / 留空手動填）" />
-      </div>
-      <button type="button" class="ai-launch-btn" id="ai-launch-btn" onclick="copyAndOpenGemini()">
-        📋 一鍵複製指令 ➔ 打開 Gemini 問路
-      </button>
-      <div class="ai-status-msg" id="ai-status-msg"></div>
-    </div>
-
     <div class="tab-bar">
-      <button type="button" class="tab-btn active" onclick="switchTab('nav', this)">🗺️ 關口導航</button>
-      <button type="button" class="tab-btn" onclick="switchTab('rules', this)">🚫 禁區與落客</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('nav', this)">🗺️ 網頁內導航</button>
+      <button type="button" class="tab-btn" onclick="switchTab('rules', this)">🚫 禁區規例</button>
       <button type="button" class="tab-btn" onclick="switchTab('tools', this)">⛽ 氣站・計數</button>
     </div>
   </div>
@@ -73,237 +58,101 @@
     </div>
 
     <!-- ==========================================
-         分頁 1：🗺️ 關口導航（全線已鎖死防禁區）
+         分頁 1：🗺️ 網頁內一體化綠的導航（唔使跳出其他 App）
          ========================================== -->
     <div id="tab-nav" class="tab-content active">
 
-      <!-- 一、陸路口岸 -->
+      <!-- 實時導航語音與路口提示橫幅 -->
+      <div class="nav-hud-card" id="nav-hud">
+        <div class="hud-top">
+          <span class="hud-badge" id="hud-status">📍 準備就緒</span>
+          <span class="hud-metrics" id="hud-metrics">-- km · -- 分鐘</span>
+        </div>
+        <div class="hud-instruction" id="hud-instruction">揀選下方目的地或常用走廊，即刻自動規劃合法綠的路綫</div>
+        <div class="hud-warning" id="hud-warning" style="display:none;"></div>
+      </div>
+
+      <!-- 網頁內建互動地圖 -->
+      <div class="map-wrapper">
+        <div id="green-taxi-map"></div>
+        <div class="map-floating-controls">
+          <button type="button" class="map-ctrl-btn" onclick="locateUser(true)">🎯 定位我</button>
+          <button type="button" class="map-ctrl-btn stop-btn" id="stop-nav-btn" style="display:none;" onclick="stopNavigation()">⏹ 結束導航</button>
+        </div>
+        <div class="map-legend">
+          <span><i class="dot-green"></i> 合法鎖死走廊</span>
+          <span><i class="dot-red"></i> 市區禁區警戒線</span>
+        </div>
+      </div>
+
+      <!-- 一鍵目的地選擇器（自動由目前 GPS 出發，鎖死合法走廊） -->
+      <div class="route-picker-card">
+        <div class="picker-title">🚀 一按開始導航（自動由你目前 GPS 位置出發）</div>
+
+        <div class="picker-row">
+          <label class="picker-label">所在區域（決定走東線城門定西線屯赤）：</label>
+          <div class="region-toggle" id="region-toggle">
+            <button type="button" class="region-btn active" data-region="auto" onclick="selectStartRegion('auto', this)">📡 自動偵測</button>
+            <button type="button" class="region-btn" data-region="nt_east" onclick="selectStartRegion('nt_east', this)">新界東</button>
+            <button type="button" class="region-btn" data-region="nt_west" onclick="selectStartRegion('nt_west', this)">新界西</button>
+          </div>
+        </div>
+
+        <div class="picker-row">
+          <label class="picker-label" for="preset-dest-select">揀選目的地（已內建合法防禁區走廊）：</label>
+          <select id="preset-dest-select" class="dest-select" onchange="onPresetSelectChange()">
+            <option value="">-- 請選擇目的地 / 關口 / 醫院 --</option>
+            <optgroup label="🛂 陸路口岸">
+              <option value="shenzhen_bay">🌉 深圳灣口岸（的士落客區）</option>
+              <option value="futian">🚇 福田口岸（落馬洲支線）</option>
+              <option value="huanggang">🛂 新皇崗口岸（落馬洲管制站）</option>
+            </optgroup>
+            <optgroup label="✈️ 機場・大橋・樂園">
+              <option value="airport">✈️ 香港國際機場（一號客運大樓）</option>
+              <option value="hzmb">🌉 港珠澳大橋香港口岸</option>
+              <option value="disney">🎢 香港迪士尼樂園（幻想道）</option>
+            </optgroup>
+            <optgroup label="🚇 市區邊緣指定落客站">
+              <option value="tsing_yi">🚇 青衣機鐵站（青敬路指定站）</option>
+              <option value="tsuen_wan">🚇 荃灣站（西樓角路指定站）</option>
+              <option value="hang_hau">🚇 坑口站（名成街・經西貢走廊）</option>
+            </optgroup>
+            <optgroup label="🏥 主要醫院（直達的士站）">
+              <option value="tko_hospital">🏥 將軍澳醫院（經西貢走廊）</option>
+              <option value="pwh">🏥 威爾斯親王醫院（沙田）</option>
+              <option value="ndh">🏥 北區醫院（上水）</option>
+              <option value="tmh">🏥 屯門醫院（屯門）</option>
+              <option value="poh">🏥 博愛醫院（元朗）</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="picker-row">
+          <label class="picker-label" for="custom-dest-input">或輸入任何新界目的地（自動避開九龍禁區）：</label>
+          <div class="custom-search-box">
+            <input type="text" id="custom-dest-input" class="ai-input" placeholder="例如：大埔墟站、馬鞍山廣場、嘉湖山莊..." />
+            <button type="button" class="go-nav-btn" onclick="startSmartNavigation()">▶ 開始導航</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 常用熱門一鍵直達按鈕 -->
       <section class="section">
-        <h2 class="section-title">🛂 一、陸路口岸（自動由當前位置出發）</h2>
-        <div class="btn-grid">
-          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/yQMHQ6rxcMbMhZFW9" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🌉 深圳灣口岸</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">直達深圳灣口岸的士落客區</div>
-          </a>
-
-          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/vgYmeAQvuksfeFJ28" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🚇 福田口岸（新界西出發）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">落馬洲支線管制站・屯門／元朗／天水圍方向</div>
-          </a>
-
-          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/KkSTCccusZBqpQkG7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🚇 福田口岸（新界東出發）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">落馬洲支線管制站・沙田／馬鞍山／大埔／北區方向</div>
-          </a>
-
-          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/VbbRRMxu5d4n9npk7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🛂 新皇崗口岸（新界西出發）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">落馬洲管制站・屯門／元朗／天水圍方向</div>
-          </a>
-
-          <a class="nav-btn btn-blue" href="https://maps.app.goo.gl/JNrENzgN2qzPNQME9" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🛂 新皇崗口岸（新界東出發）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">落馬洲管制站・沙田／馬鞍山／大埔／北區方向</div>
-          </a>
+        <h2 class="section-title">⚡ 熱門合法路線一撳即行</h2>
+        <div class="quick-grid">
+          <button type="button" class="quick-chip" onclick="quickStart('airport')">✈️ 去機場</button>
+          <button type="button" class="quick-chip" onclick="quickStart('hzmb')">🌉 港珠澳大橋</button>
+          <button type="button" class="quick-chip" onclick="quickStart('shenzhen_bay')">🌉 深圳灣口岸</button>
+          <button type="button" class="quick-chip" onclick="quickStart('futian')">🚇 福田口岸</button>
+          <button type="button" class="quick-chip" onclick="quickStart('disney')">🎢 迪士尼</button>
+          <button type="button" class="quick-chip" onclick="quickStart('tsing_yi')">🚇 青衣站</button>
+          <button type="button" class="quick-chip" onclick="quickStart('tsuen_wan')">🚇 荃灣站</button>
+          <button type="button" class="quick-chip" onclick="quickStart('hang_hau')">🚇 坑口名成街</button>
+          <button type="button" class="quick-chip" onclick="quickStart('tko_hospital')">🏥 將軍澳醫院</button>
+          <button type="button" class="quick-chip" onclick="quickStart('pwh')">🏥 威爾斯醫院</button>
         </div>
       </section>
 
-      <!-- 二、香港國際機場 -->
-      <section class="section">
-        <h2 class="section-title">✈️ 二、香港國際機場（新界東／西來回）</h2>
-        <div class="btn-grid">
-          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/u78JXXpus9emyC2X7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界東 ➔ 機場</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死城門隧道 + 象鼻山 + 汀九橋 + 青馬（嚴禁尖山）</div>
-          </a>
-
-          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/Hw9TQmgMhfUeMYZRA" target="_blank" rel="noopener">
-            <div class="btn-top"><span>機場 ➔ 新界東</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死北大嶼山 + 青馬 + 汀九橋 + 象鼻山 + 城門 + 大埔公路</div>
-          </a>
-
-          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/9qBTWsHbhDpim7CN7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 機場</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
-          </a>
-
-          <a class="nav-btn btn-green" href="https://maps.app.goo.gl/4yQKNYUfQ9imjs14A" target="_blank" rel="noopener">
-            <div class="btn-top"><span>機場 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門赤鱲角隧道（免隧道費）</div>
-          </a>
-        </div>
-      </section>
-
-      <!-- 三、港珠澳大橋香港口岸 -->
-      <section class="section">
-        <h2 class="section-title">🌉 三、港珠澳大橋香港口岸（來回）</h2>
-        <div class="btn-grid">
-          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/tJFBfdHLYs7aMuyg9" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界東 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死城門 + 象鼻山 + 青荃橋 + 青衣北岸 + 青馬 + 順朗路</div>
-          </a>
-
-          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/fSPMnxP5qD9nq2jt6" target="_blank" rel="noopener">
-            <div class="btn-top"><span>港珠澳大橋 ➔ 新界東</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死順朗路 + 青馬 + 青衣北岸 + 青荃橋 + 象鼻山 + 城門</div>
-          </a>
-
-          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/azsajemNUXS1FuDJA" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 港珠澳大橋</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門赤鱲角隧道 + 順朗路</div>
-          </a>
-
-          <a class="nav-btn btn-orange" href="https://maps.app.goo.gl/r6UjA86B7Vr48eEZ8" target="_blank" rel="noopener">
-            <div class="btn-top"><span>港珠澳大橋 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死順朗路 + 屯門赤鱲角隧道</div>
-          </a>
-        </div>
-      </section>
-
-      <!-- 四、市區邊緣轉車站及醫院（全線鎖死走廊） -->
-      <section class="section">
-        <h2 class="section-title">🏥 四、市區邊緣轉車站及醫院（來回）</h2>
-
-        <!-- 迪士尼樂園 -->
-        <div class="sub-group-label">🎢 香港迪士尼樂園（幻想道交匯處）</div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/p75S29AbEtboy9GE8" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界東 ➔ 迪士尼樂園</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死城門隧道 + 汀九橋 + 青馬（嚴禁尖山）</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/MoELmS8vwMXS6A9c7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>迪士尼樂園 ➔ 新界東</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死青馬 + 汀九橋 + 象鼻山 + 城門隧道</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/pgXWjiR8k9Ue1q6R7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 迪士尼樂園</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門赤鱲角隧道 + 北大嶼山公路（免隧道費）</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/jj5CmxPWCVbpxg1k8" target="_blank" rel="noopener">
-            <div class="btn-top"><span>迪士尼樂園 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死北大嶼山公路 + 屯門赤鱲角隧道（免隧道費）</div>
-          </a>
-        </div>
-
-        <!-- 青衣機鐵站 -->
-        <div class="sub-group-label">🚇 青衣機鐵站（青敬路指定落客區）</div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/RRZfybL8GGczATt97" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界東 ➔ 青衣機鐵站</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死城門隧道 + 象鼻山 + 青荃橋 + 青敬路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/htvMhqt4FwbMzyQh6" target="_blank" rel="noopener">
-            <div class="btn-top"><span>青衣機鐵站 ➔ 新界東</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死青敬路 + 青荃橋 + 象鼻山 + 城門隧道</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/zyLof8oJABXR6hEa6" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 青衣機鐵站</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門公路 + 汀九橋 + 青衣北岸公路 + 青敬路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/PaQ49URTaw7i1UZ78" target="_blank" rel="noopener">
-            <div class="btn-top"><span>青衣機鐵站 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死青敬路 + 青衣北岸公路 + 汀九橋 + 屯門公路</div>
-          </a>
-        </div>
-
-        <!-- 荃灣站 -->
-        <div class="sub-group-label">🚇 荃灣站（西樓角路指定落客區）</div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/mFDzXsjkFVtZRw9A7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界東 ➔ 荃灣站西樓角路</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死城門隧道 + 象鼻山路（切勿誤入葵涌道）</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/9JYweHyJKm2sd8Lw7" target="_blank" rel="noopener">
-            <div class="btn-top"><span>荃灣站西樓角路 ➔ 新界東</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死象鼻山路 + 城門隧道</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/6NaDMqcxhrrr9pmSA" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 荃灣站西樓角路</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門公路 + 青山公路荃灣段 + 西樓角路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/r3aCHaLc5SZsT7KY9" target="_blank" rel="noopener">
-            <div class="btn-top"><span>荃灣站西樓角路 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死青山公路荃灣段 + 屯門公路</div>
-          </a>
-        </div>
-
-        <!-- 坑口站及將軍澳醫院 -->
-        <div class="sub-group-label">🚇 坑口站（名成街）＆ 🏥 將軍澳醫院（西貢走廊來回）</div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/uzMUxjQT4zBgHtGR6" target="_blank" rel="noopener">
-            <div class="btn-top"><span>西貢 ➔ 坑口站名成街</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死西貢公路 + 清水灣道 + 影業路（嚴禁將隧）</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/F67VkHtGPgaHkmFm6" target="_blank" rel="noopener">
-            <div class="btn-top"><span>坑口站名成街 ➔ 西貢</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死影業路 + 清水灣道 + 西貢公路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/tkcMZUiZskLDf989A" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 坑口站名成街</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門公路 + 城門隧道 + 西沙路 + 清水灣道 + 影業路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/oPkqfRx4eKCGZ8kCA" target="_blank" rel="noopener">
-            <div class="btn-top"><span>坑口站名成街 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死影業路 + 清水灣道 + 西沙路 + 城門隧道 + 屯門公路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/6ha2RSQsJCBCcY19A" target="_blank" rel="noopener">
-            <div class="btn-top"><span>西貢 ➔ 將軍澳醫院</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死西貢公路 + 清水灣道 + 影業路 + 寶寧里</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/AvkWvhLsegGNJVB56" target="_blank" rel="noopener">
-            <div class="btn-top"><span>將軍澳醫院 ➔ 西貢</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死寶寧里 + 影業路 + 清水灣道 + 西貢公路</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/rsTTmhRDkBqjct8u9" target="_blank" rel="noopener">
-            <div class="btn-top"><span>新界西 ➔ 將軍澳醫院</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死屯門公路 + 城門隧道 + 西沙路 + 清水灣道 + 影業路 + 寶寧里</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://maps.app.goo.gl/WWybehFobQYK5qAaA" target="_blank" rel="noopener">
-            <div class="btn-top"><span>將軍澳醫院 ➔ 新界西</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">鎖死寶寧里 + 影業路 + 清水灣道 + 西沙路 + 城門隧道 + 屯門公路</div>
-          </a>
-        </div>
-
-        <!-- 新界區內主要醫院 -->
-        <div class="sub-group-label">🏥 新界許可營業區內主要醫院（直達的士站）</div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=威爾斯親王醫院住院主樓暨創傷中心的士站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🏥 威爾斯親王醫院（沙田）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">直達住院主樓暨創傷中心（新大樓）的士站</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=北區醫院的士站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🏥 北區醫院（上水保健路）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">新界北許可營業區・直達正門的士站</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=屯門醫院的士站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🏥 屯門醫院（青松觀路）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">新界西許可營業區・直達主座的士站</div>
-          </a>
-
-          <a class="nav-btn btn-purple" href="https://www.google.com/maps/dir/?api=1&destination=博愛醫院的士站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>🏥 博愛醫院（元朗坳頭）</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">新界西許可營業區・直達急症室／正門的士站</div>
-          </a>
-        </div>
-      </section>
     </div>
 
     <!-- ==========================================
@@ -312,7 +161,7 @@
     <div id="tab-rules" class="tab-content">
 
       <div class="warn-box">
-        <div class="warn-title">❌ 絕對禁區黑名單（見路牌即避）</div>
+        <div class="warn-title">❌ 絕對禁區黑名單（地圖紅線警戒區）</div>
         <ul>
           <li><strong>尖山隧道 / 青沙公路（沙田往九龍方向）：</strong>去機場、迪士尼或荃灣極易誤入，必須改行<strong>城門隧道</strong>！</li>
           <li><strong>獅子山隧道 / 大老山隧道（九龍方向）：</strong>嚴禁駛往九龍塘或鑽石山方向。</li>
@@ -414,35 +263,35 @@
       <section class="section">
         <h2 class="section-title">⛽ 新界主要專用石油氣站（LPG）一撳導航</h2>
         <div class="btn-grid">
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=中石化元朗德業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 元朗德業街專用氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.4526, 114.0268, '元朗德業街專用氣站')">
+            <div class="btn-top"><span>⛽ 元朗德業街專用氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">元朗工業邨附近・新界西主要補氣點</div>
-          </a>
+          </button>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=中石化屯門業旺路專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 屯門業旺路專用氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.3879, 113.9685, '屯門業旺路專用氣站')">
+            <div class="btn-top"><span>⛽ 屯門業旺路專用氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">屯門工業區・近皇珠路及屯赤隧道出入口</div>
-          </a>
+          </button>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=埃索沙田小瀝源源順圍石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 沙田源順圍（小瀝源）氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.3831, 114.2094, '沙田源順圍專用氣站')">
+            <div class="btn-top"><span>⛽ 沙田源順圍（小瀝源）氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">近威爾斯醫院及大老山公路・新界東核心氣站</div>
-          </a>
+          </button>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=大埔大發街石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 大埔大發街（大埔創新園）氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.4561, 114.1795, '大埔大發街專用氣站')">
+            <div class="btn-top"><span>⛽ 大埔大發街（大埔創新園）氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">大埔汀角路轉入・大埔區主要補氣點</div>
-          </a>
+          </button>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=粉嶺安居街石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 粉嶺安居街專用氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.4969, 114.1456, '粉嶺安居街專用氣站')">
+            <div class="btn-top"><span>⛽ 粉嶺安居街專用氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">粉嶺聯和墟工業區・北區及口岸線補氣點</div>
-          </a>
+          </button>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=赤鱲角駿群路石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 機場駿群路（國泰城旁）氣站</span><span class="arrow">➔</span></div>
+          <button type="button" class="nav-btn btn-teal" onclick="navigateToCoords(22.2974, 113.9348, '機場駿群路專用氣站')">
+            <div class="btn-top"><span>⛽ 機場駿群路（國泰城旁）氣站</span><span class="arrow">▶ 導航</span></div>
             <div class="btn-sub">機場及港珠澳大橋接單前後專用補氣站</div>
-          </a>
+          </button>
         </div>
       </section>
 
@@ -470,6 +319,7 @@
     新界的士行家共享導航工具・安全駕駛・切勿超速
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>

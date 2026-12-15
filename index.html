@@ -55,15 +55,15 @@
     </div>
 
     <!-- ==========================================
-         分頁 1：🗺️ 極簡逐步問答式導航（去程 / 回程分開）
+         分頁 1：🗺️ 極簡逐步問答式導航（雙向起點對等）
          ========================================== -->
     <div id="tab-nav" class="tab-content active">
 
-      <!-- 步驟 1：只問目的地或回程出車 -->
+      <!-- 步驟 1：揀選目的地或樞紐起點 -->
       <div id="wizard-step-1" class="wizard-card">
         <div class="wizard-step-badge">第 1 步（共 2–3 步）</div>
-        <h2 class="wizard-question">你而家係去邊度，定係剛落完客出返嚟？</h2>
-        <div class="wizard-sub">揀選目的地或「回程出車」，系統自動避開市區禁區</div>
+        <h2 class="wizard-question">你而家接緊邊一程？</h2>
+        <div class="wizard-sub">揀選目的地或「由樞紐出發」，系統自動避開市區禁區</div>
 
         <div class="dest-tile-grid">
           <button type="button" class="dest-tile tile-green" onclick="pickCategory('airport')">
@@ -106,14 +106,14 @@
             <span class="tile-label">去：新界區內四大醫院</span>
           </button>
 
-          <button type="button" class="dest-tile tile-orange tile-full" onclick="pickCategory('return_trip')">
-            <span class="tile-icon">🔙</span>
-            <span class="tile-label">剛落完客（出返新界・回程專用）</span>
+          <button type="button" class="dest-tile tile-orange tile-full" onclick="pickCategory('from_hubs')">
+            <span class="tile-icon">🚕</span>
+            <span class="tile-label">起點喺：機場 / 大橋 / 迪士尼 / 將軍澳 / 青衣 / 荃灣</span>
           </button>
         </div>
       </div>
 
-      <!-- 步驟 2：只問出發區或落客點 -->
+      <!-- 步驟 2：只問出發區或起點位置 -->
       <div id="wizard-step-2" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">第 2 步</span>
@@ -125,11 +125,11 @@
         <div id="step2-options" class="choice-stack"></div>
       </div>
 
-      <!-- 步驟 3：專屬任務卡（只顯示該程要撳嘅超大按鈕） -->
+      <!-- 步驟 3：專屬任務卡 -->
       <div id="wizard-step-3" class="wizard-card" style="display:none;">
         <div class="wizard-top-bar">
           <span class="wizard-step-badge">✅ 專屬合法路線</span>
-          <button type="button" class="back-step-btn" onclick="resetWizard()">🔄 換另一個目的地</button>
+          <button type="button" class="back-step-btn" onclick="resetWizard()">🔄 換另一程</button>
         </div>
         <h2 class="wizard-question" id="step3-title">路線標題</h2>
 

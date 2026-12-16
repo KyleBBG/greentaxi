@@ -2,9 +2,9 @@ name: Auto Update LPG Prices
 
 on:
   schedule:
-    # 每日 UTC 00:00（即香港時間朝早 08:00）自動執行
+    # 每日 UTC 00:00（香港時間朝早 08:00）自動執行
     - cron: "0 0 * * *"
-  workflow_dispatch: # 允許你隨時喺 GitHub Actions 頁面按「Run workflow」手動測試
+  workflow_dispatch:
 
 permissions:
   contents: write

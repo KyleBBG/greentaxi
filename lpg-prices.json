@@ -1,0 +1,29 @@
+{
+  "updated_at": "2026-12-16 20:19",
+  "stations": {
+    "yuen_long": {
+      "price": null,
+      "note": "專用氣站（以油站現場牌價為準）"
+    },
+    "tuen_mun": {
+      "price": null,
+      "note": "專用氣站（以油站現場牌價為準）"
+    },
+    "fanling": {
+      "price": null,
+      "note": "專用氣站（以油站現場牌價為準）"
+    },
+    "sha_tin": {
+      "price": null,
+      "note": "非專用氣站（以油站現場牌價為準）"
+    },
+    "tai_po": {
+      "price": null,
+      "note": "非專用氣站（以油站現場牌價為準）"
+    },
+    "airport": {
+      "price": null,
+      "note": "非專用氣站（以油站現場牌價為準）"
+    }
+  }
+}

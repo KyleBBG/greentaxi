@@ -553,7 +553,7 @@ const ROUTE_RESULTS = {
     safe: false,
     buttons: [
       { label: "🚆 羅湖口岸 ➔ 去上水火車站落客（禁入羅湖禁區）", sub: "直達上水站新運路的士站，乘客自行轉東鐵過關", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
-      { label: "🛂 香園圍口岸（蓮塘／打鼓嶺公眾停車場）", sub: "新界許可區內，直達打鼓嶺香園圍邊境管制站公眾停車場", dest: "新界打鼓嶺香園圍邊境管制站公眾停車場", color: "btn-blue", badge: "➔" },
+      { label: "🛂 蓮塘/香園圍口岸 ", sub: "新界許可區內，直達打鼓嶺香園圍邊境管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
       { label: "🌉 深圳灣口岸（的士落客區）", sub: "新界許可區內，直接導航至深圳灣口岸", dest: "深圳灣口岸的士落客區", color: "btn-blue", badge: "➔" },
       { label: "🚇 福田口岸（落馬洲支線）", sub: "新界許可區內，直接導航至落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
       { label: "🛂 新皇崗口岸（落馬洲管制站）", sub: "新界許可區內，直接導航至落馬洲管制站", dest: "落馬洲管制站", color: "btn-blue", badge: "➔" }

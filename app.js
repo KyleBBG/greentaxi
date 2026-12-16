@@ -59,6 +59,7 @@ function switchTab(tabName, btnEl) {
 // =========================================================
 const WAYPOINT_COORDS = {
   "城門隧道": { lat: 22.381507, lng: 114.138449, radius: 650 },
+  "城門隧道_新界東去": { lat: 22.381343, lng: 114.138272, radius: 650 },
   "火炭新界環迴公路": { lat: 22.401138, lng: 114.203534, radius: 750 },
   "青荃橋": { lat: 22.3635, lng: 114.1098, radius: 600 },
   "西貢市中心": { lat: 22.3818, lng: 114.2735, radius: 700 },
@@ -194,7 +195,7 @@ const MODE_MENUS = {
     sub: "揀你架車身處嘅位置同要去新界西定新界東",
     options: [
       { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出屯門）", nextType: "result", key: "from_airport_west" },
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經城門隧道＋大學站）", nextType: "result", key: "from_airport_east" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經城門隧道＋火炭環迴公路）", nextType: "result", key: "from_airport_east" },
       { title: "🏥 威爾斯親王醫院 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（一程過鎖城門隧道，禁尖山）", nextType: "result", key: "from_wales_west" },
       { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（直接搜目的地）", nextType: "result", key: "from_wales_east" },
       { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先鎖青衣北岸公路 ➔ 再上屯門公路深井段（禁南面長青）", nextType: "result", key: "from_tsingyi_west" },
@@ -305,31 +306,31 @@ const ROUTE_RESULTS = {
     ]
   },
 
-  // === 新界東 ➔ 機場 / 大橋 / 迪士尼 ===
+  // === 新界東 ➔ 機場 / 大橋 / 迪士尼（使用「城門隧道_新界東去」）===
   airport_east: {
     title: "✈️ 新界東 ➔ 香港國際機場",
-    alert: "⚠️ 嚴禁行尖山隧道／獅子山隧道！先按【第 1 步】入城門隧道，到達收費廣場後會自動提示接【第 2 步】。",
+    alert: "⚠️ 嚴禁行尖山隧道／獅子山隧道！先按【第 1 步】入城門隧道，到達後會自動提示接【第 2 步】。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道_新界東去", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過隧道後 ➔ 直達機場落客區", sub: "自動順行象鼻山＋汀九橋＋青馬大橋", dest: "香港國際機場一號客運大樓落客區", color: "btn-green", badge: "②" }
     ]
   },
   hzmb_east: {
     title: "🌉 新界東 ➔ 港珠澳大橋口岸",
-    alert: "⚠️ 嚴禁行尖山隧道！先按【第 1 步】入城門隧道，到達收費廣場後會自動提示接【第 2 步】。",
+    alert: "⚠️ 嚴禁行尖山隧道！先按【第 1 步】入城門隧道，到達後會自動提示接【第 2 步】。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道_新界東去", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過隧道後 ➔ 港珠澳大橋口岸", sub: "自動經青衣北岸＋青馬大橋＋順朗路直達", dest: "港珠澳大橋香港口岸的士落客區", color: "btn-green", badge: "②" }
     ]
   },
   disney_east: {
     title: "🎢 新界東 ➔ 香港迪士尼樂園",
-    alert: "⚠️ 嚴禁行尖山隧道！先按【第 1 步】入城門隧道，到達收費廣場後會自動提示接【第 2 步】。",
+    alert: "⚠️ 嚴禁行尖山隧道！先按【第 1 步】入城門隧道，到達後會自動提示接【第 2 步】。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道_新界東去", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過隧道後 ➔ 迪士尼樂園", sub: "自動經汀九橋＋青馬大橋直達幻想道交匯處", dest: "香港迪士尼樂園的士站", color: "btn-purple", badge: "②" }
     ]
   },
@@ -374,7 +375,7 @@ const ROUTE_RESULTS = {
       {
         label: "【第 1 步】一程過 ➔ 經馬場段上城門隧道",
         sub: "經馬場段入城門隧道（到達城門隧道後提醒第 2 步）",
-        dest: "城門隧道收費廣場",
+        dest: "城門隧道_新界東去",
         waypoints: ["威爾斯_馬場段中途站"],
         color: "btn-orange",
         badge: "①",
@@ -419,7 +420,7 @@ const ROUTE_RESULTS = {
     alert: "⚠️ 嚴禁行青衣南面長青公路！必須跟足 ① ➔ ② ➔ ③ 經城門隧道及北面青荃橋入青敬路。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "防入尖山隧道（到達城門後提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "防入尖山隧道（到達城門後提醒第 2 步）", dest: "城門隧道_新界東去", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過城門後 ➔ 青荃橋", sub: "鎖死由北面青荃橋入青衣（到達青荃橋後提醒第 3 步）", dest: "青荃橋", color: "btn-orange", badge: "②", watchNextIndex: 2 },
       { label: "【第 3 步】過橋後 ➔ 青衣站青敬路的士站", sub: "只限青敬路指定綠的站上落客", dest: "青衣站青敬路的士站", color: "btn-purple", badge: "③" }
     ]
@@ -435,10 +436,10 @@ const ROUTE_RESULTS = {
   },
   tsuenwan_east: {
     title: "🚇 新界東 ➔ 荃灣站（西樓角路）",
-    alert: "⚠️ 切勿誤入葵涌道！先過城門隧道，到達收費廣場後會自動提示接【第 2 步】。",
+    alert: "⚠️ 切勿誤入葵涌道！先過城門隧道，到達後會自動提示接【第 2 步】。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "防入尖山隧道（到達後提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "防入尖山隧道（到達後提醒第 2 步）", dest: "城門隧道_新界東去", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過城門後 ➔ 荃灣站西樓角路", sub: "只限西樓角路指定綠的站上落客", dest: "荃灣站西樓角路的士站", color: "btn-purple", badge: "②" }
     ]
   },
@@ -468,20 +469,20 @@ const ROUTE_RESULTS = {
   },
   from_airport_east: {
     title: "✈️ 起點：機場 / 大橋 / 迪士尼 ➔ 去新界東",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】一程過經「城門隧道 ➔ 大學站」，到達大學站後會自動彈提示叫你轉乘客目的地。",
+    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】一程過經「城門隧道 ➔ 火炭新界環迴公路」，到達後會自動彈提示叫你轉乘客目的地。",
     safe: false,
     buttons: [
       {
-        label: "【第 1 步】一程過 ➔ 經城門隧道去大學站",
-        sub: "由當前位置自動經城門隧道直去大學站（到大學站後自動提示轉目的地）",
-        dest: "大學站公共運輸交匯處",
-        waypoints: ["城門隧道收費廣場"],
+        label: "【第 1 步】一程過 ➔ 經城門隧道去火炭環迴公路",
+        sub: "由當前位置自動經城門隧道直去火炭新界環迴公路（到達後自動提示轉目的地）",
+        dest: "火炭新界環迴公路",
+        waypoints: ["城門隧道"],
         color: "btn-orange",
         badge: "①",
         watchNextIndex: 1
       },
       {
-        label: "【第 2 步】到大學站後 ➔ 開地圖搜乘客目的地",
+        label: "【第 2 步】到達後 ➔ 開地圖搜乘客目的地",
         sub: "已安全北上吐露港！直接輸入大埔／北區／馬鞍山地址即可",
         dest: "",
         color: "btn-green",
@@ -513,7 +514,7 @@ const ROUTE_RESULTS = {
     alert: "⚠️ 切勿誤入葵涌道或青衣南面長青公路！先按【第 1 步】上城門隧道，到達後會自動提示接【第 2 步】。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道收費廣場", sub: "到達城門隧道後自動提醒搜乘客地址", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
+      { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "到達城門隧道後自動提醒搜乘客地址", dest: "城門隧道", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過隧道後 ➔ 開地圖搜乘客新界東地址", sub: "已過禁區風險位，直接輸入沙田／大埔／北區地址即可", dest: "", color: "btn-green", badge: "②" }
     ]
   },

@@ -1,29 +1,53 @@
 {
-  "updated_at": "2026-12-16 20:26",
+  "updated_at": "2026-12-16 20:48",
   "stations": {
+    "kwai_chung": {
+      "price": 4.39
+    },
+    "mei_foo": {
+      "price": 4.46
+    },
+    "kwun_tong": {
+      "price": 4.52
+    },
+    "kowloon_bay": {
+      "price": 4.56
+    },
+    "west_kowloon": {
+      "price": 4.57
+    },
+    "tai_po": {
+      "price": 4.63
+    },
     "yuen_long": {
-      "price": null,
-      "note": "專用氣站（以油站現場牌價為準）"
+      "price": 4.74
+    },
+    "ma_on_shan": {
+      "price": 4.76
+    },
+    "wan_chai": {
+      "price": 4.77
+    },
+    "sheung_wan": {
+      "price": 4.8
     },
     "tuen_mun": {
-      "price": null,
-      "note": "專用氣站（以油站現場牌價為準）"
+      "price": 4.9
     },
-    "fanling": {
-      "price": null,
-      "note": "專用氣站（以油站現場牌價為準）"
+    "chai_wan": {
+      "price": 5.33
     },
     "sha_tin": {
       "price": null,
-      "note": "非專用氣站（以油站現場牌價為準）"
+      "note": "非專用氣站（不設政府上限價・以現場牌價為準）"
     },
-    "tai_po": {
+    "tai_po_industrial": {
       "price": null,
-      "note": "非專用氣站（以油站現場牌價為準）"
+      "note": "非專用氣站（不設政府上限價・以現場牌價為準）"
     },
     "airport": {
       "price": null,
-      "note": "非專用氣站（以油站現場牌價為準）"
+      "note": "非專用氣站（不設政府上限價・以現場牌價為準）"
     }
   }
 }

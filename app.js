@@ -58,7 +58,7 @@ function switchTab(tabName, btnEl) {
 // （以後要微調任何一個點位，只需改呢度即可）
 // =========================================================
 const WAYPOINT_COORDS = {
-  "城門隧道收費廣場": { lat: 22.3816, lng: 114.1381, radius: 650 },
+  "城門隧道收費廣場": { lat: 22.3822, lng: 114.1485, radius: 650 },
   "大學站公共運輸交匯處": { lat: 22.4134, lng: 114.2102, radius: 750 },
   "青荃橋": { lat: 22.3635, lng: 114.1098, radius: 600 },
   "西貢市中心": { lat: 22.3818, lng: 114.2735, radius: 700 },
@@ -216,7 +216,7 @@ const MODE_MENUS = {
       { title: "🚇 去：青衣機鐵站（青敬路）", sub: "只限北面青衣北岸公路或青荃橋出入", nextType: "submenu", key: "sub_tsingyi" },
       { title: "🚇 去：荃灣站（西樓角路）", sub: "只限西樓角路指定綠的站落客", nextType: "submenu", key: "sub_tsuenwan" },
       { title: "🛂 去：深圳灣 / 福田 / 皇崗口岸", sub: "新界許可區內，一撳直達", nextType: "result", key: "borders_all" },
-      { title: "🏥 去：新界區內四大醫院", sub: "威爾斯 / 北區 / 屯門 / 博愛醫院", nextType: "result", key: "hospitals_all" }
+      { title: "🏥 去：新界區內三大醫院", sub: "北區 / 屯門 / 博愛醫院（一撳直達）", nextType: "result", key: "hospitals_all" }
     ]
   },
   sub_airport: {
@@ -527,7 +527,7 @@ const ROUTE_RESULTS = {
     ]
   },
 
-  // === 陸路口岸 & 四大醫院 ===
+  // === 陸路口岸 & 三大醫院 ===
   borders_all: {
     title: "🛂 陸路口岸（新界許可區，一撳直達）",
     alert: "✅ 三大口岸均位於新界許可營業區內，直接撳下面掣導航即可，無需分段。",
@@ -539,11 +539,10 @@ const ROUTE_RESULTS = {
     ]
   },
   hospitals_all: {
-    title: "🏥 新界許可區內四大醫院（一撳直達）",
-    alert: "✅ 下列四間醫院均在合法營運範圍內，直接撳制直達急症室／正門的士站。",
+    title: "🏥 新界許可區內三大醫院（一撳直達）",
+    alert: "✅ 下列三間醫院均在合法營運範圍內，直接撳制直達急症室／正門的士站（去沙田威爾斯請用上頁專屬分區路線）。",
     safe: true,
     buttons: [
-      { label: "🏥 威爾斯親王醫院（沙田）", sub: "直達住院主樓暨創傷中心（新大樓）的士站", dest: "威爾斯醫院_的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 北區醫院（上水保健路）", sub: "直達北區醫院正門的士站", dest: "北區醫院的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 屯門醫院（屯門青松觀路）", sub: "直達屯門醫院主座的士站", dest: "屯門醫院的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 博愛醫院（元朗坳頭）", sub: "直達博愛醫院的士站", dest: "博愛醫院的士站", color: "btn-purple", badge: "➔" }

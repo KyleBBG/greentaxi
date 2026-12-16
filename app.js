@@ -844,6 +844,126 @@ function resetCalc() {
 }
 
 // =========================================================
+// 全港 12 個專用石油氣站座標 + 預設由近到遠排序
+// =========================================================
+const DEDICATED_STATION_COORDS = {
+  kwai_chung:   { lat: 22.3536, lng: 114.1328 }, // 葵涌葵安道
+  mei_foo:      { lat: 22.3372, lng: 114.1426 }, // 美孚深旺道
+  kwun_tong:    { lat: 22.3075, lng: 114.2286 }, // 觀塘偉樂街
+  kowloon_bay:  { lat: 22.3204, lng: 114.2098 }, // 九龍灣祥業街
+  west_kowloon: { lat: 22.3176, lng: 114.1566 }, // 西九龍翱翔道
+  tai_po:       { lat: 22.4569, lng: 114.1733 }, // 大埔元洲仔
+  yuen_long:    { lat: 22.4514, lng: 114.0112 }, // 元朗德業街
+  ma_on_shan:   { lat: 22.4235, lng: 114.2315 }, // 馬鞍山恆耀街
+  wan_chai:     { lat: 22.2798, lng: 114.1818 }, // 灣仔馬師道
+  sheung_wan:   { lat: 22.2886, lng: 114.1476 }, // 上環豐物道
+  tuen_mun:     { lat: 22.3886, lng: 113.9756 }, // 屯門業旺路
+  chai_wan:     { lat: 22.2647, lng: 114.2414 }, // 柴灣豐業街
+};
+
+function calcDistanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function ensureStationGridAndDistEl(key) {
+  let priceEl = document.getElementById(`price-${key}`);
+  let card = priceEl ? priceEl.closest("a, button, div.nav-btn") : null;
+  let grid = card ? card.parentElement : document.getElementById("dedicated-stations-grid");
+
+  if (grid && !grid.id) {
+    grid.id = "dedicated-stations-grid";
+  }
+
+  if (card && !card.getAttribute("data-station-key")) {
+    card.setAttribute("data-station-key", key);
+  }
+
+  let distEl = document.getElementById(`dist-${key}`);
+  if (!distEl && card) {
+    distEl = document.createElement("div");
+    distEl.id = `dist-${key}`;
+    distEl.className = "btn-sub";
+    card.appendChild(distEl);
+  }
+
+  return { grid, card, distEl };
+}
+
+function sortDedicatedStationsByLocation(userLat, userLng) {
+  const dedicatedKeys = Object.keys(DEDICATED_STATION_COORDS);
+  let grid = document.getElementById("dedicated-stations-grid");
+  const locStatusEl = document.getElementById("lpg-location-status");
+
+  dedicatedKeys.forEach((key) => {
+    const info = ensureStationGridAndDistEl(key);
+    if (!grid && info.grid) grid = info.grid;
+  });
+
+  if (!grid) return;
+
+  const cards = Array.from(grid.querySelectorAll("[data-station-key]"));
+  const ranked = cards.map((card) => {
+    const key = card.getAttribute("data-station-key");
+    const coords = DEDICATED_STATION_COORDS[key];
+    const dist = coords
+      ? calcDistanceKm(userLat, userLng, coords.lat, coords.lng)
+      : Number.POSITIVE_INFINITY;
+    return { card, key, dist };
+  });
+
+  ranked.sort((a, b) => a.dist - b.dist);
+
+  ranked.forEach(({ card, key, dist }, index) => {
+    grid.appendChild(card);
+    const { distEl } = ensureStationGridAndDistEl(key);
+    if (distEl && Number.isFinite(dist)) {
+      const label = dist < 1 ? `${Math.round(dist * 1000)} 米` : `${dist.toFixed(1)} 公里`;
+      const nearestTag = index === 0 ? "（最近）" : "";
+      distEl.textContent = `📏 距離約 ${label}${nearestTag}`;
+    }
+  });
+
+  if (locStatusEl) {
+    locStatusEl.textContent = "📍 已按目前位置由近到遠排列（直線距離供參考）";
+  }
+}
+
+function requestAndSortNearestStations() {
+  const locStatusEl = document.getElementById("lpg-location-status");
+  if (!navigator.geolocation) {
+    if (locStatusEl) {
+      locStatusEl.textContent = "📍 瀏覽器不支援定位，維持預設次序";
+    }
+    return;
+  }
+
+  if (locStatusEl) {
+    locStatusEl.textContent = "📍 正在定位中，按距離由近到遠排列...";
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      sortDedicatedStationsByLocation(pos.coords.latitude, pos.coords.longitude);
+    },
+    () => {
+      if (locStatusEl) {
+        locStatusEl.textContent = "📍 未取得定位權限，維持預設次序（可開定位後按「重新定位排序」）";
+      }
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+  );
+}
+
+// =========================================================
 // 讀取自動更新之石油氣價（lpg-prices.json）
 // =========================================================
 async function loadLpgPrices() {
@@ -871,6 +991,7 @@ async function loadLpgPrices() {
     const stations = data.stations || {};
 
     dedicatedKeys.forEach((key) => {
+      ensureStationGridAndDistEl(key);
       const el = document.getElementById(`price-${key}`);
       if (!el) return;
       const info = stations[key] || {};
@@ -892,6 +1013,7 @@ async function loadLpgPrices() {
       statusEl.textContent = "🗓️ 氣價資料暫未能自動更新（以現場牌價為準）";
     }
     dedicatedKeys.forEach((key) => {
+      ensureStationGridAndDistEl(key);
       const el = document.getElementById(`price-${key}`);
       if (el) el.textContent = "ℹ️ 專用氣站（以油站現場牌價為準）";
     });
@@ -904,4 +1026,12 @@ async function loadLpgPrices() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadLpgPrices();
+  requestAndSortNearestStations();
+
+  const sortBtn = document.getElementById("btn-sort-nearest");
+  if (sortBtn) {
+    sortBtn.addEventListener("click", () => {
+      requestAndSortNearestStations();
+    });
+  }
 });

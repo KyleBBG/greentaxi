@@ -54,8 +54,8 @@ function switchTab(tabName, btnEl) {
 }
 
 // =========================================================
-// 分水嶺／中途站座標集中管理與無阻塞背景 GPS 圍欄引擎
-// （以後要微調任何一個點位，只需改呢度即可）
+// 分水嶺／中途站／口岸座標集中管理
+// （支援 { lat, lng } 物件或 Plus Code 字串）
 // =========================================================
 const WAYPOINT_COORDS = {
   "城門隧道": { lat: 22.381507, lng: 114.138449, radius: 650 },
@@ -69,12 +69,23 @@ const WAYPOINT_COORDS = {
   "青衣北岸公路": { lat: 22.360364, lng: 114.094015, radius: 650 },
   "屯門公路深井交匯處": { lat: 22.3682, lng: 114.0605, radius: 700 },
   "威爾斯_馬場段中途站": { lat: 22.3997555, lng: 114.2040051, radius: 650 },
-  "威爾斯醫院_的士站": { lat: 22.3788502, lng: 114.2014147, radius: 600 }
+  "威爾斯醫院_的士站": { lat: 22.3788502, lng: 114.2014147, radius: 600 },
+
+  // === 陸路口岸 ===
+  "上水站C出口": { lat: 22.502058, lng: 114.126337, radius: 500 },
+  "香園圍管制站": "H522+4P 打鼓嶺",
+  "深圳灣公路大橋": { lat: 22.456292, lng: 113.970993, radius: 500 },
+  "落馬洲支線管制站公共運輸交匯處": "G388+5R 落馬洲",
+  "落馬洲管制站_中途點": { lat: 22.501957, lng: 114.08135, radius: 500 },
+  "落馬洲管制站": "G35G+66 落馬洲"
 };
 
 function resolveCoord(keyOrPlace) {
   if (!keyOrPlace) return "";
   const wp = WAYPOINT_COORDS[keyOrPlace];
+  if (typeof wp === "string" && wp.trim()) {
+    return wp.trim();
+  }
   if (wp && typeof wp.lat === "number" && typeof wp.lng === "number") {
     return `${wp.lat},${wp.lng}`;
   }
@@ -120,7 +131,7 @@ function buildMapsUrl(dest, waypoints = []) {
 function startWaypointTrackerNonBlocking(checkpointName, nextBtnObj, nextBtnDomId) {
   stopWaypointTracker();
   const target = WAYPOINT_COORDS[checkpointName];
-  if (!target || !("geolocation" in navigator)) return;
+  if (!target || typeof target.lat !== "number" || typeof target.lng !== "number" || !("geolocation" in navigator)) return;
 
   if ("Notification" in window && Notification.permission === "default") {
     try {
@@ -223,7 +234,7 @@ const MODE_MENUS = {
       { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "無論新界東/西，必經西貢＋清水灣道＋影業路", nextType: "result", key: "tko_all" },
       { title: "🚇 去：青衣機鐵站（青敬路）", sub: "元朗／屯門出發必行屯門公路＋青衣北岸公路", nextType: "submenu", key: "sub_tsingyi" },
       { title: "🚇 去：荃灣站（西樓角路）", sub: "元朗／屯門出發必行屯門公路深井段（唔行山路）", nextType: "submenu", key: "sub_tsuenwan" },
-      { title: "🛂 去：深圳灣 / 福田 / 皇崗 / 香園圍（蓮塘）/ 羅湖", sub: "羅湖禁區不可直入（須上水站落客）；其餘口岸一撳直達", nextType: "result", key: "borders_all" },
+      { title: "🛂 去：深圳灣 / 福田 / 皇崗 / 香園圍（蓮塘）/ 羅湖", sub: "羅湖禁區不可直入（須上水站C出口落客）；其餘口岸一撳直達", nextType: "result", key: "borders_all" },
       { title: "🏥 去：新界區內三大醫院", sub: "北區 / 屯門 / 博愛醫院（一撳直達）", nextType: "result", key: "hospitals_all" }
     ]
   },
@@ -546,17 +557,17 @@ const ROUTE_RESULTS = {
     ]
   },
 
-  // === 陸路口岸（含香園圍／蓮塘口岸，以及去羅湖轉乘上水火車站）& 三大醫院 ===
+  // === 陸路口岸 & 三大醫院 ===
   borders_all: {
-    title: "🛂 陸路口岸（注意：去羅湖必須上水火車站落客）",
-    alert: "⚠️ 羅湖管制站屬邊境禁區，無禁區紙嚴禁駛入！乘客去羅湖必須喺「上水站C出口」落客轉乘東鐵線；香園圍管制站（蓮塘）、深圳灣、福田及皇崗口岸則可直接駛達。",
+    title: "🛂 陸路口岸（注意：去羅湖必須上水站C出口落客）",
+    alert: "⚠️ 羅湖管制站屬邊境禁區，無禁區紙嚴禁駛入！乘客去羅湖必須喺「上水站C出口」落客轉乘東鐵線；香園圍（蓮塘）、深圳灣、福田及落馬洲管制站則可直接駛達。",
     safe: false,
     buttons: [
-      { label: "🚆 羅湖口岸 ➔ 去上水站C出口落客（禁入羅湖禁區）", sub: "直達上水站C出口新界的士站，乘客自行轉東鐵過關", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
-      { label: "🛂 香園圍管制站（蓮塘／打鼓嶺）", sub: "新界許可區內，直達香園圍管制站（新界打鼓嶺香園圍公路）", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
-      { label: "🌉 深圳灣口岸（深圳灣公路大橋）", sub: "新界許可區內，直接導航至深圳灣口岸新界的士站", dest: "深圳灣公路大橋", color: "btn-blue", badge: "➔" },
-      { label: "🚇 福田口岸（落馬洲支線）", sub: "新界許可區內，直接導航至落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
-      { label: "🛂 新皇崗口岸（落馬洲管制站）", sub: "新界許可區內，直接導航至落馬洲管制站", dest: "落馬洲管制站", color: "btn-blue", badge: "➔" }
+      { label: "🚆 羅湖口岸 ➔ 去上水站C出口落客（禁入羅湖禁區）", sub: "直達上水站C出口的士站（22.502058, 114.126337），乘客自行轉東鐵過關", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
+      { label: "🛂 香園圍管制站（蓮塘／H522+4P 打鼓嶺）", sub: "新界許可區內，直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
+      { label: "🌉 深圳灣口岸（深圳灣公路大橋）", sub: "新界許可區內，直達 22.456292, 113.970993", dest: "深圳灣公路大橋", color: "btn-blue", badge: "➔" },
+      { label: "🚇 福田口岸（落馬洲支線管制站公共運輸交匯處）", sub: "新界許可區內，直達 G388+5R 落馬洲", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
+      { label: "🛂 落馬洲管制站（經 22.501957, 114.081350 去 G35G+66 落馬洲）", sub: "先經中途點（22.501957, 114.081350）再前往 G35G+66 落馬洲", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" }
     ]
   },
   hospitals_all: {

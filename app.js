@@ -88,10 +88,15 @@ function stopWaypointTracker() {
   waypointAlertTriggered = false;
 }
 
-function buildMapsUrl(dest) {
-  return dest
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`
-    : "https://www.google.com/maps/dir/?api=1&travelmode=driving";
+function buildMapsUrl(dest, waypoints = []) {
+  if (!dest) {
+    return "https://www.google.com/maps/dir/?api=1&travelmode=driving";
+  }
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+  if (Array.isArray(waypoints) && waypoints.length > 0) {
+    url += `&waypoints=${encodeURIComponent(waypoints.join("|"))}`;
+  }
+  return url;
 }
 
 function startWaypointTrackerNonBlocking(checkpointName, nextBtnObj, nextBtnDomId) {

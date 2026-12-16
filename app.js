@@ -89,7 +89,7 @@ function stopWaypointTracker() {
   waypointAlertTriggered = false;
 }
 
-function buildMapsUrl(dest, waypoints = []) {
+function buildMapsUrl(dest, waypoints = [], nextBtnObj = null) {
   if (!dest) {
     return "https://www.google.com/maps/dir/?api=1&travelmode=driving";
   }
@@ -150,7 +150,7 @@ function triggerNextStepAlert(checkpointName, nextBtn, nextBtnDomId) {
   }
 
   if ("Notification" in window && Notification.permission === "granted" && nextBtn) {
-    const nextUrl = buildMapsUrl(nextBtn.dest);
+    const nextUrl = buildMapsUrl(nextBtn.dest, nextBtn.waypoints);
     try {
       const notif = new Notification(`🚖 已到達${checkpointName}！`, {
         body: `按此即刻開啟：${nextBtn.label}`,
@@ -178,7 +178,7 @@ const MODE_MENUS = {
     sub: "揀你架車身處嘅位置同要去新界西定新界東",
     options: [
       { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出屯門）", nextType: "result", key: "from_airport_west" },
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經青馬＋城門隧道）", nextType: "result", key: "from_airport_east" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經城門隧道＋大學站）", nextType: "result", key: "from_airport_east" },
       { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先鎖青衣北岸公路 ➔ 再上屯門公路深井段（禁南面長青）", nextType: "result", key: "from_tsingyi_west" },
       { title: "🚇 起點：荃灣站（西樓角路） ➔ 去【新界西】", sub: "先鎖屯門公路深井段 ➔ 再搜新界西地址（禁葵涌道）", nextType: "result", key: "from_tsuenwan_west" },
       { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經青荃橋／象鼻山路入城門隧道（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east" },
@@ -370,11 +370,25 @@ const ROUTE_RESULTS = {
   },
   from_airport_east: {
     title: "✈️ 起點：機場 / 大橋 / 迪士尼 ➔ 去新界東",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】返城門隧道，到達後會自動提示接【第 2 步】。",
+    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】一程過經「城門隧道 ➔ 大學站」，到達大學站後會自動彈提示叫你轉乘客目的地。",
     safe: false,
     buttons: [
-      { label: "【第 1 步】先撳呢度 ➔ 城門隧道收費廣場", sub: "順行青馬＋汀九橋＋象鼻山入城門隧道（嚴禁尖山）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
-      { label: "【第 2 步】過隧道後 ➔ 開地圖搜乘客新界東地址", sub: "已過禁區分叉口！直接輸入沙田／大埔／北區目的地即可", dest: "", color: "btn-green", badge: "②" }
+      {
+        label: "【第 1 步】一程過 ➔ 經城門隧道去大學站",
+        sub: "由當前位置自動經城門隧道直去大學站（到大學站後自動提示轉目的地）",
+        dest: "大學站公共運輸交匯處",
+        waypoints: ["城門隧道收費廣場"],
+        color: "btn-orange",
+        badge: "①",
+        watchNextIndex: 1
+      },
+      {
+        label: "【第 2 步】到大學站後 ➔ 開地圖搜乘客目的地",
+        sub: "已安全北上吐露港！直接輸入大埔／北區／馬鞍山地址即可",
+        dest: "",
+        color: "btn-green",
+        badge: "②"
+      }
     ]
   },
   from_tsingyi_west: {
@@ -517,7 +531,7 @@ function renderResult(resultKey, pushStack) {
     const domId = `route-step-btn-${idx}`;
     a.id = domId;
     a.className = `nav-btn ${b.color}`;
-    a.href = buildMapsUrl(b.dest);
+    a.href = buildMapsUrl(b.dest, b.waypoints);
     a.target = "_blank";
     a.rel = "noopener";
     a.innerHTML = `
@@ -676,3 +690,37 @@ function resetCalc() {
   document.querySelectorAll(".toggle-chip").forEach((c) => c.classList.remove("selected"));
   renderCalc();
 }
+
+// =========================================================
+// 讀取自動更新之石油氣價（lpg-prices.json）
+// =========================================================
+(async function loadLpgPrices() {
+  const statusEl = document.getElementById("lpg-sync-status");
+  if (!statusEl) return;
+
+  try {
+    const resp = await fetch(`./lpg-prices.json?t=${Date.now()}`);
+    if (!resp.ok) throw new Error("無法讀取氣價檔");
+    const data = await resp.json();
+
+    statusEl.textContent = `📅 氣價資料檢查時間：${data.updated_at || "最近更新"}（來源：機電工程署）`;
+
+    const stations = data.stations || {};
+    Object.keys(stations).forEach((key) => {
+      const el = document.getElementById(`price-${key}`);
+      if (!el) return;
+      const info = stations[key];
+      if (typeof info.price === "number" && !Number.isNaN(info.price)) {
+        el.textContent = `💰 官方上限價：HK$ ${info.price.toFixed(2)} / 升（只供參考）`;
+      } else {
+        el.textContent = `ℹ️ ${info.note || "以油站現場牌價為準"}`;
+      }
+    });
+  } catch (err) {
+    statusEl.textContent = "ℹ️ 暫未能連線同步最新上限價，請以油站現場牌價為準";
+    ["yuen_long", "tuen_mun", "fanling"].forEach((key) => {
+      const el = document.getElementById(`price-${key}`);
+      if (el) el.textContent = "ℹ️ 專用氣站（以油站現場牌價為準）";
+    });
+  }
+})();

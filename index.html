@@ -201,13 +201,16 @@
         </div>
       </section>
 
-      <section class="section">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
-          <h2 class="section-title" style="margin-bottom: 0;">⛽ 全港專用石油氣站（LPG）・由近到遠</h2>
-          <button type="button" id="btn-sort-nearest" class="mini-btn active">📍 重新定位排序</button>
-        </div>
+<section class="section">
+        <h2 class="section-title">⛽ 全港專用石油氣站（LPG）・由近到遠</h2>
         <div id="lpg-sync-status" class="info-card-desc" style="margin-bottom: 4px;"></div>
         <div id="lpg-location-status" class="info-card-desc" style="margin-bottom: 10px;">📍 正在取得位置，按距離由近到遠排列...</div>
+
+        <button type="button" id="btn-sort-nearest" class="nav-btn btn-blue" style="width: 100%; margin-bottom: 12px; padding: 14px 16px;">
+          <div class="btn-top"><span>📍 重新定位・按目前位置由近到遠排序</span><span class="arrow">🔄</span></div>
+          <div class="btn-sub">轉區後撳一撳，即刻搵出最近你的專用氣站</div>
+        </button>
+
         <div id="dedicated-stations-grid" class="btn-grid">
           <a class="nav-btn btn-teal" data-station-key="kwai_chung" href="https://www.google.com/maps/dir/?api=1&destination=葵涌葵安道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 葵涌葵安道專用氣站</span><span class="arrow">➔</span></div>
@@ -291,29 +294,6 @@
             <div class="btn-sub">港島東區・近東區走廊及柴灣道</div>
             <div id="price-chai_wan" class="btn-sub"></div>
             <div id="dist-chai_wan" class="btn-sub"></div>
-          </a>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2 class="section-title">⛽ 常用非專用氣站／油站・一撳導航</h2>
-        <div class="btn-grid">
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=沙田源順圍石油氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 沙田源順圍（小瀝源）氣站</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">近威爾斯醫院及大老山公路・新界東補氣點</div>
-            <div id="price-sha_tin" class="btn-sub"></div>
-          </a>
-
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=大埔大發街石油氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 大埔大發街（大埔創新園）氣站</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">大埔汀角路轉入・大埔區補氣點</div>
-            <div id="price-tai_po_industrial" class="btn-sub"></div>
-          </a>
-
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=機場駿群路石油氣站&travelmode=driving" target="_blank" rel="noopener">
-            <div class="btn-top"><span>⛽ 機場駿群路（國泰城旁）氣站</span><span class="arrow">➔</span></div>
-            <div class="btn-sub">機場及港珠澳大橋接單前後補氣站</div>
-            <div id="price-airport" class="btn-sub"></div>
           </a>
         </div>
       </section>

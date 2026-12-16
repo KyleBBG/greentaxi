@@ -3,8 +3,56 @@ import re
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
-# 機電工程署（EMSD）車用石油氣上限價格網頁
 EMSD_URL = "https://www.emsd.gov.hk/tc/gas_safety/lpg_vehicle_scheme/auto_lpg_prices/index.html"
+
+
+def clean_cell(raw_html: str) -> str:
+    txt = re.sub(r"<[^>]+>", " ", raw_html)
+    txt = txt.replace("&nbsp;", " ").replace("&amp;", "&")
+    return re.sub(r"\s+", " ", txt).strip()
+
+
+def parse_table_prices(html: str) -> dict:
+    """
+    解析 EMSD 表格：每行 <tr> 內第一欄為氣站位置，後續欄為各月價格，取最後一個有效浮點數作為最新月份上限價。
+    """
+    found = {}
+    rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, flags=re.IGNORECASE | re.DOTALL)
+
+    for row in rows:
+        cells = re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row, flags=re.IGNORECASE | re.DOTALL)
+        if len(cells) < 2:
+            continue
+
+        station_label = clean_cell(cells[0])
+        if not station_label:
+            continue
+
+        # 收集該列所有價格數字（例如 4.74, 4.90），取最後一格最新月份數值
+        prices = []
+        for c in cells[1:]:
+            val_str = clean_cell(c)
+            m = re.fullmatch(r"\$?\s*(\d+\.\d{2})", val_str)
+            if m:
+                try:
+                    num = float(m.group(1))
+                    if 0.5 <= num <= 30.0:
+                        prices.append(num)
+                except ValueError:
+                    pass
+
+        if prices:
+            found[station_label] = prices[-1]
+
+    return found
+
+
+def match_price(table_map: dict, keywords: list):
+    for label, price in table_map.items():
+        for kw in keywords:
+            if kw in label:
+                return price
+    return None
 
 
 def fetch_emsd_prices():
@@ -15,43 +63,17 @@ def fetch_emsd_prices():
     with urllib.request.urlopen(req, timeout=20) as resp:
         html = resp.read().decode("utf-8", errors="ignore")
 
-    # 清除 HTML 標籤與多餘空白，方便比對文字同價錢
-    text = re.sub(r"<[^>]+>", " ", html)
-    text = re.sub(r"\s+", " ", text)
+    table_map = parse_table_prices(html)
+    print("Parsed table stations:", table_map)
 
-    # 按營運商（中石化 / 埃索）或相關關鍵字抽取每公升上限價（格式如 3.45 或 $3.45）
-    def extract_price(keywords):
-        for kw in keywords:
-            m = re.search(rf"{kw}[^0-9]{{0,60}}(\d+\.\d{{2}})", text, re.IGNORECASE)
-            if m:
-                try:
-                    val = float(m.group(1))
-                    if 1.0 <= val <= 15.0:
-                        return val
-                except ValueError:
-                    pass
-        return None
-
-    sinopec_price = extract_price(["中石化", "Sinopec"])
-    esso_price = extract_price(["埃索", "Esso"])
-
-    # 備用：若網頁只列出單一通用上限價或不同排版，抽取第一個合理氣價
-    if sinopec_price is None and esso_price is None:
-        m_any = re.search(r"(?:上限價格|上限價|每公升|HK\$|\$)[^0-9]{0,30}(\d+\.\d{2})", text)
-        if m_any:
-            try:
-                val = float(m_any.group(1))
-                if 1.0 <= val <= 15.0:
-                    sinopec_price = val
-                    esso_price = val
-            except ValueError:
-                pass
+    yuen_long = match_price(table_map, ["德業街"])
+    tuen_mun = match_price(table_map, ["業旺路"])
+    fanling = match_price(table_map, ["安居街"])
 
     return {
-        "yuen_long": {"price": sinopec_price} if sinopec_price is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
-        "tuen_mun": {"price": sinopec_price} if sinopec_price is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
-        "fanling": {"price": esso_price} if esso_price is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
-        # 下列三個屬一般油站／非專用氣站（無政府上限價）
+        "yuen_long": {"price": yuen_long} if yuen_long is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
+        "tuen_mun": {"price": tuen_mun} if tuen_mun is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
+        "fanling": {"price": fanling} if fanling is not None else {"price": None, "note": "專用氣站（以油站現場牌價為準）"},
         "sha_tin": {"price": None, "note": "非專用氣站（以油站現場牌價為準）"},
         "tai_po": {"price": None, "note": "非專用氣站（以油站現場牌價為準）"},
         "airport": {"price": None, "note": "非專用氣站（以油站現場牌價為準）"}

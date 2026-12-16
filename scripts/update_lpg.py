@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 EMSD_PAGE_URL = "https://www.emsd.gov.hk/tc/gas_safety/lpg_vehicle_scheme/auto_lpg_prices/index.html"
 FALLBACK_JS_URL = "https://www.emsd.gov.hk/tc/gas_safety/lpg_vehicle_scheme/auto_lpg_prices/list_LPGPrice_390.js"
 
-# 12 個專用石油氣站（對應 EMSD records3 第一列站名）
+# 全港 12 個專用石油氣站（對應 EMSD records3 第一列站名）
 DEDICATED_STATIONS = [
     ("kwai_chung", ["葵安道"]),
     ("mei_foo", ["深旺道"]),
@@ -24,7 +24,7 @@ DEDICATED_STATIONS = [
     ("chai_wan", ["豐業街"]),
 ]
 
-# 非專用氣站（不設政府上限價，以油站現場牌價為準）
+# 常用非專用氣站（不設政府上限價，以油站現場牌價為準）
 NON_DEDICATED_KEYS = [
     "sha_tin",
     "tai_po_industrial",

@@ -48,7 +48,7 @@
         <button type="button" class="copy-url-btn" onclick="copyPageUrl(this)">📋 一按複製此網址</button>
       </div>
       <div id="ios-install-guide">
-        • <strong>iPhone 用戶：</strong>按畫面最底正中間 <strong>「分享 ⬆️」</strong> ➔ 往下滑按 <strong>「加到主畫面」</strong> 即完成！
+        <strong>iPhone 用戶：</strong>按畫面最底正中間 <strong>「分享 ⬆️」</strong> ➔ 往下滑按 <strong>「加到主畫面」</strong> 即完成！
       </div>
     </div>
 
@@ -202,79 +202,95 @@
       </section>
 
       <section class="section">
-        <h2 class="section-title">⛽ 全港專用石油氣站（LPG）上限價比較・一撳導航</h2>
-        <div id="lpg-sync-status" class="info-card-desc" style="margin-bottom: 10px;"></div>
-        <div class="btn-grid">
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=葵涌葵安道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+          <h2 class="section-title" style="margin-bottom: 0;">⛽ 全港專用石油氣站（LPG）・由近到遠</h2>
+          <button type="button" id="btn-sort-nearest" class="mini-btn active">📍 重新定位排序</button>
+        </div>
+        <div id="lpg-sync-status" class="info-card-desc" style="margin-bottom: 4px;"></div>
+        <div id="lpg-location-status" class="info-card-desc" style="margin-bottom: 10px;">📍 正在取得位置，按距離由近到遠排列...</div>
+        <div id="dedicated-stations-grid" class="btn-grid">
+          <a class="nav-btn btn-teal" data-station-key="kwai_chung" href="https://www.google.com/maps/dir/?api=1&destination=葵涌葵安道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 葵涌葵安道專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">葵青區・近葵涌貨櫃碼頭及荃灣路</div>
             <div id="price-kwai_chung" class="btn-sub"></div>
+            <div id="dist-kwai_chung" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=美孚深旺道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="mei_foo" href="https://www.google.com/maps/dir/?api=1&destination=美孚深旺道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 美孚深旺道專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">深水埗／荔枝角・近昂船洲大橋及西九龍走廊</div>
             <div id="price-mei_foo" class="btn-sub"></div>
+            <div id="dist-mei_foo" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=觀塘偉樂街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="kwun_tong" href="https://www.google.com/maps/dir/?api=1&destination=觀塘偉樂街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 觀塘偉樂街專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">東九龍・近觀塘繞道及將軍澳道</div>
             <div id="price-kwun_tong" class="btn-sub"></div>
+            <div id="dist-kwun_tong" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=九龍灣祥業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="kowloon_bay" href="https://www.google.com/maps/dir/?api=1&destination=九龍灣祥業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 九龍灣祥業街專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">九龍灣商貿區・近啟德隧道及觀塘繞道</div>
             <div id="price-kowloon_bay" class="btn-sub"></div>
+            <div id="dist-kowloon_bay" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=西九龍翱翔道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="west_kowloon" href="https://www.google.com/maps/dir/?api=1&destination=西九龍翱翔道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 西九龍翱翔道專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">大角咀／奧運・近西隧及西九龍公路</div>
             <div id="price-west_kowloon" class="btn-sub"></div>
+            <div id="dist-west_kowloon" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=大埔元洲仔專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="tai_po" href="https://www.google.com/maps/dir/?api=1&destination=大埔元洲仔專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 大埔元洲仔專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">大埔區・近吐露港公路及廣福道</div>
             <div id="price-tai_po" class="btn-sub"></div>
+            <div id="dist-tai_po" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=元朗德業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="yuen_long" href="https://www.google.com/maps/dir/?api=1&destination=元朗德業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 元朗德業街專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">元朗工業邨附近・新界西主要補氣點</div>
             <div id="price-yuen_long" class="btn-sub"></div>
+            <div id="dist-yuen_long" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=馬鞍山恆耀街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="ma_on_shan" href="https://www.google.com/maps/dir/?api=1&destination=馬鞍山恆耀街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 馬鞍山恆耀街專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">馬鞍山・近馬鞍山繞道及大老山公路</div>
             <div id="price-ma_on_shan" class="btn-sub"></div>
+            <div id="dist-ma_on_shan" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=灣仔馬師道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="wan_chai" href="https://www.google.com/maps/dir/?api=1&destination=灣仔馬師道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 灣仔馬師道專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">港島中區／灣仔・近紅隧港島口及告士打道</div>
             <div id="price-wan_chai" class="btn-sub"></div>
+            <div id="dist-wan_chai" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=上環豐物道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="sheung_wan" href="https://www.google.com/maps/dir/?api=1&destination=上環豐物道專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 上環豐物道專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">中西區・近西隧港島口及干諾道西</div>
             <div id="price-sheung_wan" class="btn-sub"></div>
+            <div id="dist-sheung_wan" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=屯門業旺路專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="tuen_mun" href="https://www.google.com/maps/dir/?api=1&destination=屯門業旺路專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 屯門業旺路專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">屯門工業區・近皇珠路及屯赤隧道出入口</div>
             <div id="price-tuen_mun" class="btn-sub"></div>
+            <div id="dist-tuen_mun" class="btn-sub"></div>
           </a>
 
-          <a class="nav-btn btn-teal" href="https://www.google.com/maps/dir/?api=1&destination=柴灣豐業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
+          <a class="nav-btn btn-teal" data-station-key="chai_wan" href="https://www.google.com/maps/dir/?api=1&destination=柴灣豐業街專用石油氣加氣站&travelmode=driving" target="_blank" rel="noopener">
             <div class="btn-top"><span>⛽ 柴灣豐業街專用氣站</span><span class="arrow">➔</span></div>
             <div class="btn-sub">港島東區・近東區走廊及柴灣道</div>
             <div id="price-chai_wan" class="btn-sub"></div>
+            <div id="dist-chai_wan" class="btn-sub"></div>
           </a>
         </div>
       </section>
@@ -310,7 +326,7 @@
         </div>
         <div class="info-card">
           <div class="info-card-title">⛽ 各大專用石油氣站（LPG）</div>
-          <p class="info-card-desc">上述 6 個專用石油氣站入氣排隊時，站內均設有洗手間供司機使用，補氣兼解決生理需要最安全，唔怕違例泊車抄牌。</p>
+          <p class="info-card-desc">上述 12 個專用石油氣站入氣排隊時，站內均設有洗手間供司機使用，補氣兼解決生理需要最安全，唔怕違例泊車抄牌。</p>
         </div>
         <div class="info-card">
           <div class="info-card-title">🏘️ 新界大型公共運輸交匯處（PTI）</div>

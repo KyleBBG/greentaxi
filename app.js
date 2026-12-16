@@ -89,7 +89,7 @@ function stopWaypointTracker() {
   waypointAlertTriggered = false;
 }
 
-function buildMapsUrl(dest, waypoints = [], nextBtnObj = null) {
+function buildMapsUrl(dest, waypoints = []) {
   if (!dest) {
     return "https://www.google.com/maps/dir/?api=1&travelmode=driving";
   }
@@ -179,6 +179,8 @@ const MODE_MENUS = {
     options: [
       { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出屯門）", nextType: "result", key: "from_airport_west" },
       { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經城門隧道＋大學站）", nextType: "result", key: "from_airport_east" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（一程過鎖城門隧道，禁尖山）", nextType: "result", key: "from_wales_west" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（直接搜目的地）", nextType: "result", key: "from_wales_east" },
       { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先鎖青衣北岸公路 ➔ 再上屯門公路深井段（禁南面長青）", nextType: "result", key: "from_tsingyi_west" },
       { title: "🚇 起點：荃灣站（西樓角路） ➔ 去【新界西】", sub: "先鎖屯門公路深井段 ➔ 再搜新界西地址（禁葵涌道）", nextType: "result", key: "from_tsuenwan_west" },
       { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經青荃橋／象鼻山路入城門隧道（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east" },
@@ -193,6 +195,7 @@ const MODE_MENUS = {
       { title: "✈️ 去：香港國際機場", sub: "分新界西（鎖屯赤隧道）或新界東（鎖城門隧道）", nextType: "submenu", key: "sub_airport" },
       { title: "🌉 去：港珠澳大橋香港口岸", sub: "分新界西（鎖屯赤隧道）或新界東（鎖城門隧道）", nextType: "submenu", key: "sub_hzmb" },
       { title: "🎢 去：香港迪士尼樂園", sub: "分新界西（鎖屯赤隧道）或新界東（鎖城門隧道）", nextType: "submenu", key: "sub_disney" },
+      { title: "🏥 去：威爾斯親王醫院（沙田）", sub: "分新界西（鎖城門＋馬場段防尖山）或新界東直達", nextType: "submenu", key: "sub_wales" },
       { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "無論新界東/西，必經西貢＋清水灣道＋影業路", nextType: "result", key: "tko_all" },
       { title: "🚇 去：青衣機鐵站（青敬路）", sub: "只限北面青衣北岸公路或青荃橋出入", nextType: "submenu", key: "sub_tsingyi" },
       { title: "🚇 去：荃灣站（西樓角路）", sub: "只限西樓角路指定綠的站落客", nextType: "submenu", key: "sub_tsuenwan" },
@@ -225,6 +228,15 @@ const MODE_MENUS = {
     options: [
       { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道）", nextType: "result", key: "disney_west" },
       { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水", nextType: "result", key: "disney_east" }
+    ]
+  },
+  sub_wales: {
+    badge: "第 3 步（揀出發區域）",
+    question: "去威爾斯親王醫院：你而家喺新界西定新界東？",
+    sub: "新界西必須鎖城門隧道＋馬場段（嚴禁行尖山隧道）",
+    options: [
+      { title: "🟢 我喺【新界西】出發去威爾斯", sub: "屯門 / 元朗 / 天水圍（一程過鎖城門＋馬場段）", nextType: "result", key: "wales_west" },
+      { title: "🟠 我喺【新界東】出發去威爾斯", sub: "沙田 / 馬鞍山 / 大埔 / 北區（直接導航）", nextType: "result", key: "wales_east" }
     ]
   },
   sub_tsingyi: {
@@ -303,6 +315,76 @@ const ROUTE_RESULTS = {
     buttons: [
       { label: "【第 1 步】先撳呢度 ➔ 城門隧道", sub: "鎖死行城門隧道（到達後自動提醒第 2 步）", dest: "城門隧道收費廣場", color: "btn-orange", badge: "①", watchNextIndex: 1 },
       { label: "【第 2 步】過隧道後 ➔ 迪士尼樂園", sub: "自動經汀九橋＋青馬大橋直達幻想道交匯處", dest: "香港迪士尼樂園的士站", color: "btn-purple", badge: "②" }
+    ]
+  },
+
+  // === 去威爾斯親王醫院（沙田）===
+  wales_west: {
+    title: "🏥 新界西 ➔ 威爾斯親王醫院（沙田）",
+    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！已為你鎖死中途站「城門隧道 ➔ 大埔公路沙田段（馬場對出）」一程過直入威爾斯。",
+    safe: false,
+    buttons: [
+      {
+        label: "一程過導航 ➔ 威爾斯親王醫院的士站",
+        sub: "自動經城門隧道 ➔ 大埔公路沙田段600號（馬場）➔ 沙田路直達",
+        dest: "威爾斯親王醫院住院主樓暨創傷中心的士站",
+        waypoints: ["城門隧道收費廣場", "沙田大埔公路沙田段600號"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
+  wales_east: {
+    title: "🏥 新界東 ➔ 威爾斯親王醫院（沙田）",
+    alert: "✅ 新界東許可區內合法直達！留意切勿誤駛入大老山隧道或獅子山隧道往九龍方向。",
+    safe: true,
+    buttons: [
+      {
+        label: "一撳直達 ➔ 威爾斯親王醫院的士站",
+        sub: "直達住院主樓暨創傷中心（新大樓）的士站",
+        dest: "威爾斯親王醫院住院主樓暨創傷中心的士站",
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
+
+  // === 起點：威爾斯親王醫院 ➔ 去新界西 / 新界東 ===
+  from_wales_west: {
+    title: "🏥 起點：威爾斯親王醫院 ➔ 去新界西",
+    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！先按【第 1 步】一程過經「馬場段 ➔ 城門隧道」，到達城門隧道後會自動彈提示接【第 2 步】搜乘客地址。",
+    safe: false,
+    buttons: [
+      {
+        label: "【第 1 步】一程過 ➔ 經馬場段上城門隧道",
+        sub: "由當前位置自動經大埔公路沙田段600號去城門隧道（到達後提醒第 2 步）",
+        dest: "城門隧道收費廣場",
+        waypoints: ["沙田大埔公路沙田段600號"],
+        color: "btn-orange",
+        badge: "①",
+        watchNextIndex: 1
+      },
+      {
+        label: "【第 2 步】過城門後 ➔ 開地圖搜乘客新界西地址",
+        sub: "已鎖定城門隧道出新界西！直接輸入屯門／元朗／天水圍地址即可",
+        dest: "",
+        color: "btn-green",
+        badge: "②"
+      }
+    ]
+  },
+  from_wales_east: {
+    title: "🏥 起點：威爾斯親王醫院 ➔ 去新界東",
+    alert: "✅ 新界東許可區內合法出發！直接撳下面掣打開 Google Maps 輸入乘客新界東地址即可（切勿入九龍方向隧道）。",
+    safe: true,
+    buttons: [
+      {
+        label: "一撳打開地圖 ➔ 輸入乘客新界東目的地",
+        sub: "直接輸入沙田／馬鞍山／大埔／北區目的地即可",
+        dest: "",
+        color: "btn-green",
+        badge: "➔"
+      }
     ]
   },
 

@@ -217,119 +217,131 @@ const MODE_MENUS = {
   from_hubs: {
     badge: "第 2 步（起點喺樞紐 / 醫院 / 邊緣站）",
     question: "你而家喺邊個位置接單出發？",
-    sub: "揀你架車身處嘅位置同要去新界西定新界東",
+    sub: "揀你架車身處嘅位置同要去【新界西】、【新界東】定【北區】",
     options: [
       { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出望后石連接路）", nextType: "result", key: "from_airport_west" },
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經城門隧道＋火炭環迴公路）", nextType: "result", key: "from_airport_east" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（經城門隧道＋火炭環迴公路）", nextType: "result", key: "from_airport_east" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【北區】", sub: "上水 / 粉嶺（經免費屯赤隧道＋元朗／新田公路北上）", nextType: "result", key: "from_airport_north" },
       { title: "🏥 威爾斯親王醫院 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（鎖馬場段＋城門隧道，唔行大欖請走屯公）", nextType: "result", key: "from_wales_west" },
-      { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔 / 北區（直接搜目的地）", nextType: "result", key: "from_wales_east" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（直接搜目的地）", nextType: "result", key: "from_wales_east" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【北區】", sub: "上水 / 粉嶺（沿吐露港公路 ➔ 粉嶺公路直接搜目的地）", nextType: "result", key: "from_wales_north" },
       { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先經青衣北岸公路，過橋後搜新界西地址", nextType: "result", key: "from_tsingyi_west" },
       { title: "🚇 起點：荃灣站（西樓角路） ➔ 去【新界西】", sub: "先鎖新界環迴公路，過後搜新界西地址", nextType: "result", key: "from_tsuenwan_west" },
-      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經青荃橋／象鼻山路入城門隧道（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east" },
-      { title: "🏥 將軍澳醫院 / 坑口站 ➔ 去新界各區", sub: "經馬鞍山西沙路 ➔ 橋下路，再搜新界地址", nextType: "result", key: "from_tko" }
+      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經城門隧道往沙田／馬鞍山／大埔（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east" },
+      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【北區】", sub: "經城門隧道＋吐露港公路往上水／粉嶺", nextType: "result", key: "from_tw_ty_north" },
+      { title: "🏥 將軍澳醫院 / 坑口站 ➔ 去新界各區", sub: "經馬鞍山西沙路 ➔ 橋下路，再搜新界西／新界東／北區地址", nextType: "result", key: "from_tko" }
     ]
   },
   to_hubs: {
     badge: "第 2 步（起點喺新界各區）",
     question: "乘客要去邊個目的地？",
-    sub: "揀選目的地並分【新界西】或【新界東】出發，一程過鎖死合法走廊",
+    sub: "揀選目的地並分【新界西】、【新界東】或【北區】出發，一程過鎖死合法走廊",
     options: [
-      { title: "✈️ 去：香港國際機場", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_airport" },
-      { title: "🌉 去：港珠澳大橋香港口岸", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_hzmb" },
-      { title: "🎢 去：香港迪士尼樂園", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_disney" },
-      { title: "🏥 去：威爾斯親王醫院（沙田）", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_wales" },
-      { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_tko" },
-      { title: "🚇 去：青衣機鐵站（青敬路）", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_tsingyi" },
-      { title: "🚇 去：荃灣站（西樓角路）", sub: "分【新界西】或【新界東】出發，一程過直達", nextType: "submenu", key: "sub_tsuenwan" },
-      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（新皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "分【新界西】或【新界東】出發前往各口岸", nextType: "submenu", key: "sub_borders" },
-      { title: "🏥 去：新界區內三大醫院", sub: "分【新界西】或【新界東】出發前往北區／屯門／博愛醫院", nextType: "submenu", key: "sub_hospitals" }
+      { title: "✈️ 去：香港國際機場", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_airport" },
+      { title: "🌉 去：港珠澳大橋香港口岸", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_hzmb" },
+      { title: "🎢 去：香港迪士尼樂園", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_disney" },
+      { title: "🏥 去：威爾斯親王醫院（沙田）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_wales" },
+      { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tko" },
+      { title: "🚇 去：青衣機鐵站（青敬路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsingyi" },
+      { title: "🚇 去：荃灣站（西樓角路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsuenwan" },
+      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（新皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "分【新界西】、【新界東】或【北區】出發前往各口岸", nextType: "submenu", key: "sub_borders" },
+      { title: "🏥 去：新界區內三大醫院", sub: "分【新界西】、【新界東】或【北區】出發前往北區／屯門／博愛醫院", nextType: "submenu", key: "sub_hospitals" }
     ]
   },
   sub_airport: {
     badge: "第 3 步（揀出發區域）",
-    question: "去機場：你而家喺新界西定新界東？",
-    sub: "新界西鎖望后石屯門至赤鱲角連接路，新界東鎖城門隧道，一程過直達",
+    question: "去機場：你而家喺邊區出發？",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去機場", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "airport_west" },
-      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水（鎖城門隧道一程過直達）", nextType: "result", key: "airport_east" }
+      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "airport_east" },
+      { title: "🔵 我喺【北區】出發去機場", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "airport_north" }
     ]
   },
   sub_hzmb: {
     badge: "第 3 步（揀出發區域）",
-    question: "去港珠澳大橋：你而家喺新界西定新界東？",
-    sub: "新界西鎖望后石屯門至赤鱲角連接路，新界東鎖城門隧道，一程過直達",
+    question: "去港珠澳大橋：你而家喺邊區出發？",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去大橋", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "hzmb_west" },
-      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水（鎖城門隧道一程過直達）", nextType: "result", key: "hzmb_east" }
+      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "hzmb_east" },
+      { title: "🔵 我喺【北區】出發去大橋", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "hzmb_north" }
     ]
   },
   sub_disney: {
     badge: "第 3 步（揀出發區域）",
-    question: "去迪士尼樂園：你而家喺新界西定新界東？",
-    sub: "新界西鎖望后石屯門至赤鱲角連接路，新界東鎖城門隧道，一程過直達",
+    question: "去迪士尼樂園：你而家喺邊區出發？",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "disney_west" },
-      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔 / 粉嶺 / 上水（鎖城門隧道一程過直達）", nextType: "result", key: "disney_east" }
+      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "disney_east" },
+      { title: "🔵 我喺【北區】出發去迪士尼", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "disney_north" }
     ]
   },
   sub_wales: {
     badge: "第 3 步（揀出發區域）",
-    question: "去威爾斯親王醫院：你而家喺新界西定新界東？",
-    sub: "新界西鎖城門隧道＋馬場掉頭一程過直達，新界東直接導航",
+    question: "去威爾斯親王醫院：你而家喺邊區出發？",
+    sub: "新界西鎖城門隧道＋馬場掉頭，新界東及北區經吐露港直達",
     options: [
       { title: "🟢 我喺【新界西】出發去威爾斯", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋馬場掉頭一程過直達）", nextType: "result", key: "wales_west" },
-      { title: "🟠 我喺【新界東】出發去威爾斯", sub: "沙田 / 馬鞍山 / 大埔 / 北區（一程過直達威爾斯）", nextType: "result", key: "wales_east" }
+      { title: "🟠 我喺【新界東】出發去威爾斯", sub: "沙田 / 馬鞍山 / 大埔（一程過直達威爾斯）", nextType: "result", key: "wales_east" },
+      { title: "🔵 我喺【北區】出發去威爾斯", sub: "上水 / 粉嶺（沿粉嶺公路 ➔ 吐露港公路一程過直達）", nextType: "result", key: "wales_north" }
     ]
   },
   sub_tko: {
     badge: "第 3 步（揀出發區域）",
-    question: "去將軍澳醫院 / 坑口站：你而家喺新界西定新界東？",
+    question: "去將軍澳醫院 / 坑口站：你而家喺邊區出發？",
     sub: "嚴禁行將軍澳隧道或經九龍，一程過鎖定合法走廊直達",
     options: [
       { title: "🟢 我喺【新界西】出發去將軍澳 / 坑口", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋西貢＋影業路一程過）", nextType: "result", key: "tko_west" },
-      { title: "🟠 我喺【新界東】出發去將軍澳 / 坑口", sub: "沙田 / 馬鞍山 / 大埔 / 北區（鎖西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_east" }
+      { title: "🟠 我喺【新界東】出發去將軍澳 / 坑口", sub: "沙田 / 馬鞍山 / 大埔（鎖西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_east" },
+      { title: "🔵 我喺【北區】出發去將軍澳 / 坑口", sub: "上水 / 粉嶺（經吐露港入馬鞍山西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_north" }
     ]
   },
   sub_tsingyi: {
     badge: "第 3 步（揀出發區域）",
-    question: "去青衣機鐵站：你而家喺新界西定新界東？",
+    question: "去青衣機鐵站：你而家喺邊區出發？",
     sub: "一程過鎖定由北面青衣北岸公路或青荃橋入青敬路",
     options: [
       { title: "🟢 我喺【新界西】出發去青衣站", sub: "元朗 / 屯門 / 天水圍（鎖青衣北岸公路一程過直達）", nextType: "result", key: "tsingyi_west" },
-      { title: "🟠 我喺【新界東】出發去青衣站", sub: "沙田 / 大埔 / 北區（鎖城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_east" }
+      { title: "🟠 我喺【新界東】出發去青衣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_east" },
+      { title: "🔵 我喺【北區】出發去青衣站", sub: "上水 / 粉嶺（經吐露港入城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_north" }
     ]
   },
   sub_tsuenwan: {
     badge: "第 3 步（揀出發區域）",
-    question: "去荃灣站：你而家喺新界西定新界東？",
+    question: "去荃灣站：你而家喺邊區出發？",
     sub: "只限西樓角路指定綠的站落客，一程過直達",
     options: [
-      { title: "🟢 我喺【新界西】出發去荃灣站", sub: "元朗 / 屯門 / 深井（鎖新界環迴公路一程過直達西樓角路）", nextType: "result", key: "tsuenwan_west" },
-      { title: "🟠 我喺【新界東】出發去荃灣站", sub: "沙田 / 大埔 / 北區（鎖城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_east" }
+      { title: "🟢 我喺【新界西】出發去荃灣站", sub: "元朗 / 屯門 / 天水圍（鎖新界環迴公路一程過直達西樓角路）", nextType: "result", key: "tsuenwan_west" },
+      { title: "🟠 我喺【新界東】出發去荃灣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_east" },
+      { title: "🔵 我喺【北區】出發去荃灣站", sub: "上水 / 粉嶺（經吐露港入城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_north" }
     ]
   },
   sub_borders: {
     badge: "第 3 步（揀出發區域）",
-    question: "去陸路口岸：你而家喺新界西定新界東？",
+    question: "去陸路口岸：你而家喺邊區出發？",
     sub: "去羅湖請喺上水站的士站落客；其餘口岸均屬新界許可區",
     options: [
       { title: "🟢 我喺【新界西】出發去口岸", sub: "屯門 / 元朗 / 天水圍（經新界西走廊前往各口岸）", nextType: "result", key: "borders_west" },
-      { title: "🟠 我喺【新界東】出發去口岸", sub: "沙田 / 馬鞍山 / 大埔 / 北區（經新界東走廊前往各口岸）", nextType: "result", key: "borders_east" }
+      { title: "🟠 我喺【新界東】出發去口岸", sub: "沙田 / 馬鞍山 / 大埔（經新界東走廊前往各口岸）", nextType: "result", key: "borders_east" },
+      { title: "🔵 我喺【北區】出發去口岸", sub: "上水 / 粉嶺（區內及鄰近口岸直達）", nextType: "result", key: "borders_north" }
     ]
   },
   sub_hospitals: {
     badge: "第 3 步（揀出發區域）",
-    question: "去新界區內三大醫院：你而家喺新界西定新界東？",
+    question: "去新界區內三大醫院：你而家喺邊區出發？",
     sub: "涵蓋北區醫院、屯門醫院、博愛醫院，一程過直達",
     options: [
       { title: "🟢 我喺【新界西】出發去三大醫院", sub: "屯門 / 元朗 / 天水圍（直達屯門／博愛，順行往北區醫院）", nextType: "result", key: "hospitals_west" },
-      { title: "🟠 我喺【新界東】出發去三大醫院", sub: "沙田 / 馬鞍山 / 大埔 / 北區（直達北區醫院，順行往屯門／博愛）", nextType: "result", key: "hospitals_east" }
+      { title: "🟠 我喺【新界東】出發去三大醫院", sub: "沙田 / 馬鞍山 / 大埔（經吐露港往北區醫院，或往屯門／博愛）", nextType: "result", key: "hospitals_east" },
+      { title: "🔵 我喺【北區】出發去三大醫院", sub: "上水 / 粉嶺（區內直達北區醫院，順行往博愛／屯門）", nextType: "result", key: "hospitals_north" }
     ]
   }
 };
 
 const ROUTE_RESULTS = {
-  // === 新界西 ➔ 機場 / 大橋 / 迪士尼（一程過直達）===
+  // === 新界西 / 新界東 / 北區 ➔ 機場（一程過直達）===
   airport_west: {
     title: "✈️ 新界西 ➔ 香港國際機場",
     alert: "✅ 全程 $0 免費隧道！已鎖定望后石屯門至赤鱲角連接路一程過直達機場一號客運大樓落客區（元朗／天水圍唔行大欖請走元朗公路 ➔ 屯門公路）。",
@@ -345,38 +357,6 @@ const ROUTE_RESULTS = {
       }
     ]
   },
-  hzmb_west: {
-    title: "🌉 新界西 ➔ 港珠澳大橋口岸",
-    alert: "✅ 全程 $0 免費隧道！已鎖定望后石屯門至赤鱲角連接路一程過直達港珠澳大橋香港口岸（元朗／天水圍唔行大欖請走元朗公路 ➔ 屯門公路）。",
-    safe: true,
-    buttons: [
-      {
-        label: "一程過直達 ➔ 港珠澳大橋香港口岸",
-        sub: "鎖望后石屯門至赤鱲角連接路經順朗路直達口岸的士落客區",
-        dest: "港珠澳大橋香港口岸的士落客區",
-        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
-        color: "btn-green",
-        badge: "➔"
-      }
-    ]
-  },
-  disney_west: {
-    title: "🎢 新界西 ➔ 香港迪士尼樂園",
-    alert: "✅ 全程 $0 免費隧道！已鎖定望后石屯門至赤鱲角連接路一程過直達迪士尼樂園的士站（元朗／天水圍唔行大欖請走元朗公路 ➔ 屯門公路）。",
-    safe: true,
-    buttons: [
-      {
-        label: "一程過直達 ➔ 香港迪士尼樂園的士站",
-        sub: "鎖望后石屯門至赤鱲角連接路經北大嶼山公路直達幻想道交匯處",
-        dest: "香港迪士尼樂園的士站",
-        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
-        color: "btn-purple",
-        badge: "➔"
-      }
-    ]
-  },
-
-  // === 新界東 ➔ 機場 / 大橋 / 迪士尼（一程過直達）===
   airport_east: {
     title: "✈️ 新界東 ➔ 香港國際機場",
     alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！已鎖定城門隧道一程過直達機場一號客運大樓落客區。",
@@ -387,6 +367,38 @@ const ROUTE_RESULTS = {
         sub: "經城門隧道＋汀九橋＋青馬大橋直入一號客運大樓的士落客區",
         dest: "香港國際機場一號客運大樓落客區",
         waypoints: ["城門隧道_新界東去"],
+        color: "btn-green",
+        badge: "➔"
+      }
+    ]
+  },
+  airport_north: {
+    title: "✈️ 北區（上水 / 粉嶺） ➔ 香港國際機場",
+    alert: "✅ 全程 $0 免費隧道！經「粉嶺公路 ➔ 新田公路 ➔ 元朗公路 ➔ 屯門公路」並鎖定望后石屯門至赤鱲角連接路一程過直達（唔行大欖及青馬收費路段）。",
+    safe: true,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 香港國際機場落客區",
+        sub: "鎖望后石屯門至赤鱲角連接路走免費屯赤隧道直入機場",
+        dest: "香港國際機場一號客運大樓落客區",
+        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
+        color: "btn-green",
+        badge: "➔"
+      }
+    ]
+  },
+
+  // === 新界西 / 新界東 / 北區 ➔ 港珠澳大橋口岸（一程過直達）===
+  hzmb_west: {
+    title: "🌉 新界西 ➔ 港珠澳大橋口岸",
+    alert: "✅ 全程 $0 免費隧道！已鎖定望后石屯門至赤鱲角連接路一程過直達港珠澳大橋香港口岸（元朗／天水圍唔行大欖請走元朗公路 ➔ 屯門公路）。",
+    safe: true,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 港珠澳大橋香港口岸",
+        sub: "鎖望后石屯門至赤鱲角連接路經順朗路直達口岸的士落客區",
+        dest: "港珠澳大橋香港口岸的士落客區",
+        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
         color: "btn-green",
         badge: "➔"
       }
@@ -407,6 +419,38 @@ const ROUTE_RESULTS = {
       }
     ]
   },
+  hzmb_north: {
+    title: "🌉 北區（上水 / 粉嶺） ➔ 港珠澳大橋口岸",
+    alert: "✅ 全程 $0 免費隧道！經「粉嶺公路 ➔ 新田公路 ➔ 元朗公路 ➔ 屯門公路」並鎖定望后石屯門至赤鱲角連接路一程過直達。",
+    safe: true,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 港珠澳大橋香港口岸",
+        sub: "鎖望后石屯門至赤鱲角連接路走免費屯赤隧道直達口岸",
+        dest: "港珠澳大橋香港口岸的士落客區",
+        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
+        color: "btn-green",
+        badge: "➔"
+      }
+    ]
+  },
+
+  // === 新界西 / 新界東 / 北區 ➔ 香港迪士尼樂園（一程過直達）===
+  disney_west: {
+    title: "🎢 新界西 ➔ 香港迪士尼樂園",
+    alert: "✅ 全程 $0 免費隧道！已鎖定望后石屯門至赤鱲角連接路一程過直達迪士尼樂園的士站（元朗／天水圍唔行大欖請走元朗公路 ➔ 屯門公路）。",
+    safe: true,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 香港迪士尼樂園的士站",
+        sub: "鎖望后石屯門至赤鱲角連接路經北大嶼山公路直達幻想道交匯處",
+        dest: "香港迪士尼樂園的士站",
+        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
   disney_east: {
     title: "🎢 新界東 ➔ 香港迪士尼樂園",
     alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！已鎖定城門隧道一程過直達迪士尼樂園的士站。",
@@ -417,6 +461,21 @@ const ROUTE_RESULTS = {
         sub: "經城門隧道＋汀九橋＋青馬大橋直達幻想道交匯處",
         dest: "香港迪士尼樂園的士站",
         waypoints: ["城門隧道_新界東去"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
+  disney_north: {
+    title: "🎢 北區（上水 / 粉嶺） ➔ 香港迪士尼樂園",
+    alert: "✅ 全程 $0 免費隧道！經「粉嶺公路 ➔ 新田公路 ➔ 元朗公路 ➔ 屯門公路」並鎖定望后石屯門至赤鱲角連接路一程過直達。",
+    safe: true,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 香港迪士尼樂園的士站",
+        sub: "鎖望后石屯門至赤鱲角連接路走免費屯赤隧道直達幻想道交匯處",
+        dest: "香港迪士尼樂園的士站",
+        waypoints: ["望后石屯門至赤鱲角連接路_南行入口"],
         color: "btn-purple",
         badge: "➔"
       }
@@ -453,8 +512,22 @@ const ROUTE_RESULTS = {
       }
     ]
   },
+  wales_north: {
+    title: "🏥 北區（上水 / 粉嶺） ➔ 威爾斯親王醫院（沙田）",
+    alert: "✅ 沿粉嶺公路 ➔ 吐露港公路合法直達！到沙田後留意切勿誤駛入大老山隧道或獅子山隧道往九龍方向。",
+    safe: true,
+    buttons: [
+      {
+        label: "一撳直達 ➔ 威爾斯親王醫院的士站",
+        sub: "沿吐露港公路直達住院主樓暨創傷中心（新大樓）的士站",
+        dest: "威爾斯醫院_的士站",
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
 
-  // === 去將軍澳醫院 & 坑口站（分新界西 / 新界東，一程過直達）===
+  // === 去將軍澳醫院 & 坑口站（分新界西 / 新界東 / 北區，一程過直達）===
   tko_west: {
     title: "🏥 新界西 ➔ 將軍澳醫院 / 坑口站（名成街）",
     alert: "🚨 嚴禁行尖山隧道、獅子山隧道或將軍澳隧道！已鎖定「城門隧道 ➔ 西貢市中心 ➔ 影業路」一程過直達。",
@@ -501,8 +574,31 @@ const ROUTE_RESULTS = {
       }
     ]
   },
+  tko_north: {
+    title: "🏥 北區（上水 / 粉嶺） ➔ 將軍澳醫院 / 坑口站（名成街）",
+    alert: "🚨 嚴禁行將軍澳隧道或經九龍！沿粉嶺公路 ➔ 吐露港公路並鎖定「馬鞍山西沙路 ➔ 西貢市中心 ➔ 影業路」一程過直達。",
+    safe: false,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 將軍澳醫院的士站",
+        sub: "經吐露港入馬鞍山西沙路＋西貢市中心＋影業路直達醫院",
+        dest: "將軍澳醫院的士站",
+        waypoints: ["馬鞍山西沙路", "西貢市中心", "影業路"],
+        color: "btn-purple",
+        badge: "➔"
+      },
+      {
+        label: "一程過直達 ➔ 坑口站名成街的士站",
+        sub: "經吐露港入馬鞍山西沙路＋西貢市中心＋影業路前往名成街指定站",
+        dest: "坑口站名成街的士站",
+        waypoints: ["馬鞍山西沙路", "西貢市中心", "影業路"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
 
-  // === 去青衣機鐵站（分新界西 / 新界東，一程過直達）===
+  // === 去青衣機鐵站（分新界西 / 新界東 / 北區，一程過直達）===
   tsingyi_west: {
     title: "🚇 新界西 ➔ 青衣機鐵站",
     alert: "⚠️ 嚴禁行青衣南面長青公路或荃錦山路！已鎖定「青衣北岸公路」一程過直達青衣站青敬路的士站。",
@@ -533,8 +629,23 @@ const ROUTE_RESULTS = {
       }
     ]
   },
+  tsingyi_north: {
+    title: "🚇 北區（上水 / 粉嶺） ➔ 青衣機鐵站",
+    alert: "⚠️ 嚴禁行尖山隧道及青衣南面長青公路！沿粉嶺／吐露港公路並鎖定「城門隧道 ➔ 青荃橋」一程過直達青衣站。",
+    safe: false,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 青衣站青敬路的士站",
+        sub: "經吐露港入城門隧道＋青荃橋直入青敬路（避開長青公路）",
+        dest: "青衣站青敬路的士站",
+        waypoints: ["城門隧道_新界東去", "青荃橋"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
 
-  // === 去荃灣站（西樓角路）（分新界西 / 新界東，一程過直達）===
+  // === 去荃灣站（西樓角路）（分新界西 / 新界東 / 北區，一程過直達）===
   tsuenwan_west: {
     title: "🚇 新界西 ➔ 荃灣站（西樓角路）",
     alert: "⚠️ 切勿誤入荃錦山路或葵涌道！已鎖定新界環迴公路一程過直達荃灣站西樓角路的士站。",
@@ -565,8 +676,23 @@ const ROUTE_RESULTS = {
       }
     ]
   },
+  tsuenwan_north: {
+    title: "🚇 北區（上水 / 粉嶺） ➔ 荃灣站（西樓角路）",
+    alert: "⚠️ 嚴禁行尖山隧道及切勿誤入葵涌道！沿粉嶺／吐露港公路並鎖定城門隧道一程過直達荃灣站西樓角路。",
+    safe: false,
+    buttons: [
+      {
+        label: "一程過直達 ➔ 荃灣站西樓角路的士站",
+        sub: "經吐露港入城門隧道直達西樓角路指定綠的站（只限西樓角路落客）",
+        dest: "荃灣站西樓角路的士站",
+        waypoints: ["城門隧道_新界東去"],
+        color: "btn-purple",
+        badge: "➔"
+      }
+    ]
+  },
 
-  // === 起點：威爾斯親王醫院 ➔ 去新界西 / 新界東（回程分兩步，保留最新座標）===
+  // === 起點：威爾斯親王醫院 ➔ 去新界西 / 新界東 / 北區 ===
   from_wales_west: {
     title: "🏥 起點：威爾斯親王醫院 ➔ 去新界西",
     alert: "⚠️ 嚴禁行尖山隧道！先按【第 1 步】經馬場段上城門隧道；過城門隧道後如唔行大欖收費隧道，請經「屯門公路 ➔ 元朗公路」返屯門／元朗／天水圍。",
@@ -592,12 +718,26 @@ const ROUTE_RESULTS = {
   },
   from_wales_east: {
     title: "🏥 起點：威爾斯親王醫院 ➔ 去新界東",
-    alert: "✅ 新界東許可區內合法出發！直接撳下面掣打開 Google Maps 輸入乘客新界東地址即可（切勿入九龍方向隧道）。",
+    alert: "✅ 新界東許可區內合法出發！直接撳下面掣打開 Google Maps 輸入沙田／馬鞍山／大埔地址即可（切勿入九龍方向隧道）。",
     safe: true,
     buttons: [
       {
         label: "一撳打開地圖 ➔ 輸入乘客新界東目的地",
-        sub: "直接輸入沙田／馬鞍山／大埔／北區目的地即可",
+        sub: "直接輸入沙田／馬鞍山／大埔目的地即可",
+        dest: "",
+        color: "btn-green",
+        badge: "➔"
+      }
+    ]
+  },
+  from_wales_north: {
+    title: "🏥 起點：威爾斯親王醫院 ➔ 去北區（上水 / 粉嶺）",
+    alert: "✅ 合法出發！直接撳下面掣打開 Google Maps 沿「吐露港公路 ➔ 粉嶺公路」輸入上水／粉嶺地址即可（切勿入九龍方向隧道）。",
+    safe: true,
+    buttons: [
+      {
+        label: "一撳打開地圖 ➔ 輸入乘客北區目的地",
+        sub: "沿吐露港公路 ➔ 粉嶺公路北上，直接輸入上水／粉嶺地址即可",
         dest: "",
         color: "btn-green",
         badge: "➔"
@@ -605,7 +745,7 @@ const ROUTE_RESULTS = {
     ]
   },
 
-  // === 起點喺樞紐 ➔ 出發去新界各區（回程分兩步，畫面唔出座標數字）===
+  // === 起點喺樞紐 ➔ 出發去新界西 / 新界東 / 北區（回程分兩步）===
   from_airport_west: {
     title: "✈️ 起點：機場 / 大橋 / 迪士尼 ➔ 去新界西",
     alert: "✅ 全程 $0 免費隧道！先按【第 1 步】直出屯赤隧道（望后石屯門至赤鱲角連接路），到達後自動提醒你按【第 2 步】輸入乘客新界西地址。",
@@ -630,7 +770,7 @@ const ROUTE_RESULTS = {
   },
   from_airport_east: {
     title: "✈️ 起點：機場 / 大橋 / 迪士尼 ➔ 去新界東",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】經「城門隧道 ➔ 火炭新界環迴公路」，到達後自動提醒接【第 2 步】搜乘客目的地。",
+    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！先按【第 1 步】經「城門隧道 ➔ 火炭新界環迴公路」，到達後自動提醒接【第 2 步】搜沙田／馬鞍山／大埔地址。",
     safe: false,
     buttons: [
       {
@@ -644,7 +784,29 @@ const ROUTE_RESULTS = {
       },
       {
         label: "【第 2 步】到達後 ➔ 開地圖搜乘客新界東地址",
-        sub: "已安全北上吐露港！直接輸入沙田／大埔／北區／馬鞍山地址即可",
+        sub: "已安全北上吐露港！直接輸入沙田／馬鞍山／大埔地址即可",
+        dest: "",
+        color: "btn-green",
+        badge: "②"
+      }
+    ]
+  },
+  from_airport_north: {
+    title: "✈️ 起點：機場 / 大橋 / 迪士尼 ➔ 去北區（上水 / 粉嶺）",
+    alert: "✅ 全程 $0 免費隧道！先按【第 1 步】出免費屯赤隧道（望后石屯門至赤鱲角連接路），到達後按【第 2 步】沿「屯門公路 ➔ 元朗公路 ➔ 新田公路 ➔ 粉嶺公路」搜上水／粉嶺地址。",
+    safe: true,
+    buttons: [
+      {
+        label: "【第 1 步】先撳呢度 ➔ 望后石屯門至赤鱲角連接路",
+        sub: "鎖死行免費屯赤隧道（到達望后石連接路後自動提醒第 2 步）",
+        dest: "望后石屯門至赤鱲角連接路",
+        color: "btn-orange",
+        badge: "①",
+        watchNextIndex: 1
+      },
+      {
+        label: "【第 2 步】出隧道後 ➔ 開地圖搜乘客北區地址",
+        sub: "順行屯門／元朗／新田／粉嶺公路北上，直接輸入上水／粉嶺地址即可",
         dest: "",
         color: "btn-green",
         badge: "②"
@@ -710,7 +872,29 @@ const ROUTE_RESULTS = {
       },
       {
         label: "【第 2 步】過隧道後 ➔ 開地圖搜乘客新界東地址",
-        sub: "已過禁區風險位，直接輸入沙田／大埔／北區地址即可",
+        sub: "已過禁區風險位，直接輸入沙田／馬鞍山／大埔地址即可",
+        dest: "",
+        color: "btn-green",
+        badge: "②"
+      }
+    ]
+  },
+  from_tw_ty_north: {
+    title: "🚇 起點：青衣站 / 荃灣站 ➔ 去北區（上水 / 粉嶺）",
+    alert: "⚠️ 切勿誤入葵涌道或青衣南面長青公路！先按【第 1 步】上城門隧道，到達後按【第 2 步】沿「吐露港公路 ➔ 粉嶺公路」搜上水／粉嶺地址。",
+    safe: false,
+    buttons: [
+      {
+        label: "【第 1 步】先撳呢度 ➔ 城門隧道",
+        sub: "到達城門隧道後自動提醒搜乘客地址",
+        dest: "城門隧道",
+        color: "btn-orange",
+        badge: "①",
+        watchNextIndex: 1
+      },
+      {
+        label: "【第 2 步】過隧道後 ➔ 開地圖搜乘客北區地址",
+        sub: "沿吐露港公路 ➔ 粉嶺公路北上，直接輸入上水／粉嶺地址即可",
         dest: "",
         color: "btn-green",
         badge: "②"
@@ -719,7 +903,7 @@ const ROUTE_RESULTS = {
   },
   from_tko: {
     title: "🏥 起點：將軍澳醫院 / 坑口 ➔ 去新界各區",
-    alert: "🚨 嚴禁行將軍澳隧道或經九龍！先按【第 1 步】經「馬鞍山西沙路」去「橋下路」，到達後自動提醒接【第 2 步】搜乘客地址。",
+    alert: "🚨 嚴禁行將軍澳隧道或經九龍！先按【第 1 步】經「馬鞍山西沙路」去「橋下路」，到達後自動提醒接【第 2 步】搜新界西／新界東／北區地址。",
     safe: false,
     buttons: [
       {
@@ -741,17 +925,17 @@ const ROUTE_RESULTS = {
     ]
   },
 
-  // === 陸路口岸（分新界西 / 新界東）===
+  // === 陸路口岸（分新界西 / 新界東 / 北區）===
   borders_west: {
     title: "🛂 新界西出發 ➔ 陸路口岸（去羅湖請喺上水站的士站落客）",
     alert: "⚠️ 去羅湖必須喺「上水站的士站」落客轉乘東鐵，無禁區紙嚴禁駛入羅湖邊境禁區；其餘口岸均屬新界許可區，可直接前往。",
     safe: false,
     buttons: [
-      { label: "🚆 羅湖 ➔ 上水站的士站落客（禁入羅湖）", sub: "喺上水站的士站落客，乘客自行轉乘東鐵", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
-      { label: "🛂 香園圍管制站（蓮塘）", sub: "新界許可區內，直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
       { label: "🌉 深圳灣口岸", sub: "新界西直接順行前往深圳灣口岸", dest: "深圳灣公路大橋", color: "btn-blue", badge: "➔" },
-      { label: "🚇 福田口岸（落馬洲支線）", sub: "新界許可區內，直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
-      { label: "🛂 落馬洲管制站（新皇崗）", sub: "新界許可區內，按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" }
+      { label: "🚇 福田口岸（落馬洲支線）", sub: "經新田公路直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
+      { label: "🛂 落馬洲管制站（新皇崗）", sub: "經新田公路按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" },
+      { label: "🚆 羅湖 ➔ 上水站的士站落客（禁入羅湖）", sub: "喺上水站的士站落客，乘客自行轉乘東鐵", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
+      { label: "🛂 香園圍管制站（蓮塘）", sub: "經粉嶺公路直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" }
     ]
   },
   borders_east: {
@@ -759,15 +943,27 @@ const ROUTE_RESULTS = {
     alert: "⚠️ 去羅湖必須喺「上水站的士站」落客轉乘東鐵，無禁區紙嚴禁駛入羅湖邊境禁區；其餘口岸均屬新界許可區，可直接前往。",
     safe: false,
     buttons: [
+      { label: "🚆 羅湖 ➔ 上水站的士站落客（禁入羅湖）", sub: "經吐露港／粉嶺公路到上水站的士站落客，轉乘東鐵", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
+      { label: "🛂 香園圍管制站（蓮塘）", sub: "經吐露港／粉嶺公路直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
+      { label: "🚇 福田口岸（落馬洲支線）", sub: "經粉嶺公路／新田公路直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
+      { label: "🛂 落馬洲管制站（新皇崗）", sub: "經粉嶺公路／新田公路前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" },
+      { label: "🌉 深圳灣口岸", sub: "鎖城門隧道經新界西前往深圳灣口岸", dest: "深圳灣公路大橋", waypoints: ["城門隧道_新界東去"], color: "btn-blue", badge: "➔" }
+    ]
+  },
+  borders_north: {
+    title: "🛂 北區（上水 / 粉嶺）出發 ➔ 陸路口岸",
+    alert: "⚠️ 去羅湖必須喺「上水站的士站」落客轉乘東鐵，無禁區紙嚴禁駛入羅湖邊境禁區；其餘口岸均屬新界許可區，可直接前往。",
+    safe: false,
+    buttons: [
       { label: "🚆 羅湖 ➔ 上水站的士站落客（禁入羅湖）", sub: "喺上水站的士站落客，乘客自行轉乘東鐵", dest: "上水站C出口", color: "btn-orange", badge: "➔" },
-      { label: "🛂 香園圍管制站（蓮塘）", sub: "新界許可區內，直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
-      { label: "🌉 深圳灣口岸", sub: "鎖城門隧道經新界西前往深圳灣口岸", dest: "深圳灣公路大橋", waypoints: ["城門隧道_新界東去"], color: "btn-blue", badge: "➔" },
-      { label: "🚇 福田口岸（落馬洲支線）", sub: "新界許可區內，直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
-      { label: "🛂 落馬洲管制站（新皇崗）", sub: "新界許可區內，按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" }
+      { label: "🛂 香園圍管制站（蓮塘）", sub: "沿香園圍公路直達管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
+      { label: "🚇 福田口岸（落馬洲支線）", sub: "沿粉嶺／新田公路直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
+      { label: "🛂 落馬洲管制站（新皇崗）", sub: "沿粉嶺／新田公路按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" },
+      { label: "🌉 深圳灣口岸", sub: "沿粉嶺／新田／元朗公路前往深圳灣口岸", dest: "深圳灣公路大橋", color: "btn-blue", badge: "➔" }
     ]
   },
 
-  // === 新界區內三大醫院（分新界西 / 新界東）===
+  // === 新界區內三大醫院（分新界西 / 新界東 / 北區）===
   hospitals_west: {
     title: "🏥 新界西出發 ➔ 新界三大醫院",
     alert: "✅ 屯門醫院、博愛醫院及北區醫院均在合法營運範圍內，直接撳制前往（去沙田威爾斯請用專屬分區路線）。",
@@ -783,9 +979,19 @@ const ROUTE_RESULTS = {
     alert: "✅ 北區醫院、屯門醫院及博愛醫院均在合法營運範圍內，直接撳制前往（去沙田威爾斯請用專屬分區路線）。",
     safe: true,
     buttons: [
-      { label: "🏥 北區醫院（上水保健路）", sub: "直達北區醫院正門的士站", dest: "北區醫院的士站", color: "btn-purple", badge: "➔" },
-      { label: "🏥 屯門醫院（屯門青松觀路）", sub: "經粉嶺公路／新田公路前往屯門醫院主座", dest: "屯門醫院的士站", color: "btn-purple", badge: "➔" },
-      { label: "🏥 博愛醫院（元朗坳頭）", sub: "經粉嶺公路／新田公路前往博愛醫院", dest: "博愛醫院的士站", color: "btn-purple", badge: "➔" }
+      { label: "🏥 北區醫院（上水保健路）", sub: "沿吐露港／粉嶺公路直達北區醫院正門的士站", dest: "北區醫院的士站", color: "btn-purple", badge: "➔" },
+      { label: "🏥 博愛醫院（元朗坳頭）", sub: "經粉嶺公路／新田公路前往博愛醫院", dest: "博愛醫院的士站", color: "btn-purple", badge: "➔" },
+      { label: "🏥 屯門醫院（屯門青松觀路）", sub: "經粉嶺公路／新田公路前往屯門醫院主座", dest: "屯門醫院的士站", color: "btn-purple", badge: "➔" }
+    ]
+  },
+  hospitals_north: {
+    title: "🏥 北區（上水 / 粉嶺）出發 ➔ 新界三大醫院",
+    alert: "✅ 北區醫院（區內）、博愛醫院及屯門醫院均在合法營運範圍內，直接撳制前往（去沙田威爾斯請用專屬分區路線）。",
+    safe: true,
+    buttons: [
+      { label: "🏥 北區醫院（上水保健路）", sub: "北區區內直達北區醫院正門的士站", dest: "北區醫院的士站", color: "btn-purple", badge: "➔" },
+      { label: "🏥 博愛醫院（元朗坳頭）", sub: "沿粉嶺公路／新田公路直達博愛醫院的士站", dest: "博愛醫院的士站", color: "btn-purple", badge: "➔" },
+      { label: "🏥 屯門醫院（屯門青松觀路）", sub: "沿粉嶺／新田／元朗公路直達屯門醫院主座", dest: "屯門醫院的士站", color: "btn-purple", badge: "➔" }
     ]
   }
 };

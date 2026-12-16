@@ -54,10 +54,11 @@ function switchTab(tabName, btnEl) {
 }
 
 // =========================================================
-// 分水嶺座標與無阻塞背景 GPS 圍欄引擎（覆蓋新界東及新界西全部關鍵走廊）
+// 分水嶺／中途站座標集中管理與無阻塞背景 GPS 圍欄引擎
+// （以後要微調任何一個點位，只需改呢度即可）
 // =========================================================
 const WAYPOINT_COORDS = {
-  "城門隧道收費廣場": { lat: 22.3822, lng: 114.1485, radius: 650 },
+  "城門隧道收費廣場": { lat: 22.3816, lng: 114.1381, radius: 650 },
   "大學站公共運輸交匯處": { lat: 22.4134, lng: 114.2102, radius: 750 },
   "青荃橋": { lat: 22.3635, lng: 114.1098, radius: 600 },
   "西貢市中心": { lat: 22.3818, lng: 114.2735, radius: 700 },
@@ -65,8 +66,19 @@ const WAYPOINT_COORDS = {
   "屯門赤鱲角隧道屯門收費廣場": { lat: 22.3738, lng: 113.9585, radius: 750 },
   "屯門赤鱲角隧道赤鱲角出口": { lat: 22.3235, lng: 113.9438, radius: 750 },
   "青衣北岸公路": { lat: 22.3618, lng: 114.0935, radius: 650 },
-  "屯門公路深井交匯處": { lat: 22.3682, lng: 114.0605, radius: 700 }
+  "屯門公路深井交匯處": { lat: 22.3682, lng: 114.0605, radius: 700 },
+  "威爾斯_馬場段中途站": { lat: 22.3997555, lng: 114.2040051, radius: 650 },
+  "威爾斯醫院_的士站": { lat: 22.3788502, lng: 114.2014147, radius: 600 }
 };
+
+function resolveCoord(keyOrPlace) {
+  if (!keyOrPlace) return "";
+  const wp = WAYPOINT_COORDS[keyOrPlace];
+  if (wp && typeof wp.lat === "number" && typeof wp.lng === "number") {
+    return `${wp.lat},${wp.lng}`;
+  }
+  return keyOrPlace;
+}
 
 let waypointWatchId = null;
 let waypointAlertTriggered = false;
@@ -93,9 +105,13 @@ function buildMapsUrl(dest, waypoints = []) {
   if (!dest) {
     return "https://www.google.com/maps/dir/?api=1&travelmode=driving";
   }
-  let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+  const resolvedDest = resolveCoord(dest);
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(resolvedDest)}&travelmode=driving`;
   if (Array.isArray(waypoints) && waypoints.length > 0) {
-    url += `&waypoints=${encodeURIComponent(waypoints.join("|"))}`;
+    const resolvedWaypoints = waypoints.map((w) => resolveCoord(w)).filter(Boolean);
+    if (resolvedWaypoints.length > 0) {
+      url += `&waypoints=${encodeURIComponent(resolvedWaypoints.join("|"))}`;
+    }
   }
   return url;
 }
@@ -173,7 +189,7 @@ let navHistoryStack = [];
 
 const MODE_MENUS = {
   from_hubs: {
-    badge: "第 2 步（起點喺樞紐 / 邊緣站）",
+    badge: "第 2 步（起點喺樞紐 / 醫院 / 邊緣站）",
     question: "你而家喺邊個位置接單出發？",
     sub: "揀你架車身處嘅位置同要去新界西定新界東",
     options: [
@@ -321,14 +337,14 @@ const ROUTE_RESULTS = {
   // === 去威爾斯親王醫院（沙田）===
   wales_west: {
     title: "🏥 新界西 ➔ 威爾斯親王醫院（沙田）",
-    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！已為你鎖死中途站「城門隧道 ➔ 大埔公路沙田段（馬場對出）」一程過直入威爾斯。",
+    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！已鎖定中途站「威爾斯_馬場段中途站」一程過直入威爾斯。",
     safe: false,
     buttons: [
       {
         label: "一程過導航 ➔ 威爾斯親王醫院的士站",
-        sub: "自動經城門隧道 ➔ 大埔公路沙田段600號（馬場）➔ 沙田路直達",
-        dest: "威爾斯親王醫院住院主樓暨創傷中心的士站",
-        waypoints: ["城門隧道收費廣場", "沙田大埔公路沙田段600號"],
+        sub: "經城門隧道＋馬場段直達威爾斯（避開尖山隧道）",
+        dest: "威爾斯醫院_的士站",
+        waypoints: ["威爾斯_馬場段中途站"],
         color: "btn-purple",
         badge: "➔"
       }
@@ -342,7 +358,7 @@ const ROUTE_RESULTS = {
       {
         label: "一撳直達 ➔ 威爾斯親王醫院的士站",
         sub: "直達住院主樓暨創傷中心（新大樓）的士站",
-        dest: "威爾斯親王醫院住院主樓暨創傷中心的士站",
+        dest: "威爾斯醫院_的士站",
         color: "btn-purple",
         badge: "➔"
       }
@@ -352,14 +368,14 @@ const ROUTE_RESULTS = {
   // === 起點：威爾斯親王醫院 ➔ 去新界西 / 新界東 ===
   from_wales_west: {
     title: "🏥 起點：威爾斯親王醫院 ➔ 去新界西",
-    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！先按【第 1 步】一程過經「馬場段 ➔ 城門隧道」，到達城門隧道後會自動彈提示接【第 2 步】搜乘客地址。",
+    alert: "⚠️ 嚴禁行尖山隧道（青沙公路九龍方向）！先按【第 1 步】經「威爾斯_馬場段中途站」上城門隧道，到達城門隧道後會自動彈提示接【第 2 步】搜乘客地址。",
     safe: false,
     buttons: [
       {
         label: "【第 1 步】一程過 ➔ 經馬場段上城門隧道",
-        sub: "由當前位置自動經大埔公路沙田段600號去城門隧道（到達後提醒第 2 步）",
+        sub: "經馬場段入城門隧道（到達城門隧道後提醒第 2 步）",
         dest: "城門隧道收費廣場",
-        waypoints: ["沙田大埔公路沙田段600號"],
+        waypoints: ["威爾斯_馬場段中途站"],
         color: "btn-orange",
         badge: "①",
         watchNextIndex: 1
@@ -527,7 +543,7 @@ const ROUTE_RESULTS = {
     alert: "✅ 下列四間醫院均在合法營運範圍內，直接撳制直達急症室／正門的士站。",
     safe: true,
     buttons: [
-      { label: "🏥 威爾斯親王醫院（沙田）", sub: "直達住院主樓暨創傷中心（新大樓）的士站", dest: "威爾斯親王醫院住院主樓暨創傷中心的士站", color: "btn-purple", badge: "➔" },
+      { label: "🏥 威爾斯親王醫院（沙田）", sub: "直達住院主樓暨創傷中心（新大樓）的士站", dest: "威爾斯醫院_的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 北區醫院（上水保健路）", sub: "直達北區醫院正門的士站", dest: "北區醫院的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 屯門醫院（屯門青松觀路）", sub: "直達屯門醫院主座的士站", dest: "屯門醫院的士站", color: "btn-purple", badge: "➔" },
       { label: "🏥 博愛醫院（元朗坳頭）", sub: "直達博愛醫院的士站", dest: "博愛醫院的士站", color: "btn-purple", badge: "➔" }

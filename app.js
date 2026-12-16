@@ -846,33 +846,62 @@ function resetCalc() {
 // =========================================================
 // 讀取自動更新之石油氣價（lpg-prices.json）
 // =========================================================
-(async function loadLpgPrices() {
+async function loadLpgPrices() {
   const statusEl = document.getElementById("lpg-sync-status");
-  if (!statusEl) return;
+
+  const dedicatedKeys = [
+    "kwai_chung", "mei_foo", "kwun_tong", "kowloon_bay",
+    "west_kowloon", "tai_po", "yuen_long", "ma_on_shan",
+    "wan_chai", "sheung_wan", "tuen_mun", "chai_wan"
+  ];
+
+  const nonDedicatedKeys = [
+    "sha_tin", "tai_po_industrial", "airport"
+  ];
 
   try {
-    const resp = await fetch(`./lpg-prices.json?t=${Date.now()}`);
-    if (!resp.ok) throw new Error("無法讀取氣價檔");
-    const data = await resp.json();
+    const res = await fetch(`./lpg-prices.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
 
-    statusEl.textContent = `📅 氣價資料檢查時間：${data.updated_at || "最近更新"}（來源：機電工程署）`;
+    if (statusEl) {
+      statusEl.textContent = `🗓️ 氣價資料檢查時間：${data.updated_at || "未知"}（來源：機電工程署）`;
+    }
 
     const stations = data.stations || {};
-    Object.keys(stations).forEach((key) => {
+
+    dedicatedKeys.forEach((key) => {
       const el = document.getElementById(`price-${key}`);
       if (!el) return;
-      const info = stations[key];
-      if (typeof info.price === "number" && !Number.isNaN(info.price)) {
-        el.textContent = `💰 官方上限價：HK$ ${info.price.toFixed(2)} / 升（只供參考）`;
+      const info = stations[key] || {};
+      if (typeof info.price === "number") {
+        el.textContent = `💰 官方上限價：HK$ ${info.price.toFixed(2)} / 升`;
       } else {
-        el.textContent = `ℹ️ ${info.note || "以油站現場牌價為準"}`;
+        el.textContent = `ℹ️ ${info.note || "專用氣站（以油站現場牌價為準）"}`;
       }
     });
+
+    nonDedicatedKeys.forEach((key) => {
+      const el = document.getElementById(`price-${key}`);
+      if (!el) return;
+      const info = stations[key] || {};
+      el.textContent = `ℹ️ ${info.note || "非專用氣站（不設政府上限價・以現場牌價為準）"}`;
+    });
   } catch (err) {
-    statusEl.textContent = "ℹ️ 暫未能連線同步最新上限價，請以油站現場牌價為準";
-    ["yuen_long", "tuen_mun", "fanling"].forEach((key) => {
+    if (statusEl) {
+      statusEl.textContent = "🗓️ 氣價資料暫未能自動更新（以現場牌價為準）";
+    }
+    dedicatedKeys.forEach((key) => {
       const el = document.getElementById(`price-${key}`);
       if (el) el.textContent = "ℹ️ 專用氣站（以油站現場牌價為準）";
     });
+    nonDedicatedKeys.forEach((key) => {
+      const el = document.getElementById(`price-${key}`);
+      if (el) el.textContent = "ℹ️ 非專用氣站（不設政府上限價・以現場牌價為準）";
+    });
   }
-})();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadLpgPrices();
+});

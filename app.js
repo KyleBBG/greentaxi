@@ -234,7 +234,7 @@ const MODE_MENUS = {
       { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "無論新界東/西，必經西貢＋清水灣道＋影業路", nextType: "result", key: "tko_all" },
       { title: "🚇 去：青衣機鐵站（青敬路）", sub: "元朗／屯門出發必行屯門公路＋青衣北岸公路", nextType: "submenu", key: "sub_tsingyi" },
       { title: "🚇 去：荃灣站（西樓角路）", sub: "元朗／屯門出發必行屯門公路深井段（唔行山路）", nextType: "submenu", key: "sub_tsuenwan" },
-      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "去羅湖請喺上水站的士站落客；其餘口岸可直接前往", nextType: "result", key: "borders_all" },
+      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（新皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "去羅湖請喺上水站的士站落客；其餘口岸可直接前往", nextType: "result", key: "borders_all" },
       { title: "🏥 去：新界區內三大醫院", sub: "北區 / 屯門 / 博愛醫院（一撳直達）", nextType: "result", key: "hospitals_all" }
     ]
   },
@@ -567,7 +567,7 @@ const ROUTE_RESULTS = {
       { label: "🛂 香園圍管制站（蓮塘）", sub: "新界許可區內，直達香園圍管制站", dest: "香園圍管制站", color: "btn-blue", badge: "➔" },
       { label: "🌉 深圳灣口岸", sub: "新界許可區內，直達深圳灣口岸", dest: "深圳灣公路大橋", color: "btn-blue", badge: "➔" },
       { label: "🚇 福田口岸（落馬洲支線）", sub: "新界許可區內，直達落馬洲支線管制站", dest: "落馬洲支線管制站公共運輸交匯處", color: "btn-blue", badge: "➔" },
-      { label: "🛂 落馬洲管制站（皇崗）", sub: "新界許可區內，按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" }
+      { label: "🛂 落馬洲管制站（新皇崗）", sub: "新界許可區內，按指定路線前往落馬洲管制站", dest: "落馬洲管制站", waypoints: ["落馬洲管制站_中途點"], color: "btn-blue", badge: "➔" }
     ]
   },
   hospitals_all: {

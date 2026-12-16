@@ -118,14 +118,16 @@ function stopWaypointTracker() {
 function buildMapsUrl(dest, waypoints = []) {
   const params = ["api=1", "travelmode=driving"];
 
-  if (dest) {
-    const resolvedDest = resolveCoord(dest);
-    if (resolvedDest) {
-      params.push(`destination=${encodeURIComponent(resolvedDest)}`);
-    }
+  const hasWaypoints = Array.isArray(waypoints) && waypoints.length > 0;
+  const resolvedDest = dest ? resolveCoord(dest) : "";
+
+  if (resolvedDest) {
+    params.push(`destination=${encodeURIComponent(resolvedDest)}`);
+  } else if (hasWaypoints) {
+    params.push("destination=%20");
   }
 
-  if (Array.isArray(waypoints) && waypoints.length > 0) {
+  if (hasWaypoints) {
     const resolvedWaypoints = waypoints.map((w) => resolveCoord(w)).filter(Boolean);
     if (resolvedWaypoints.length > 0) {
       params.push(`waypoints=${encodeURIComponent(resolvedWaypoints.join("|"))}`);

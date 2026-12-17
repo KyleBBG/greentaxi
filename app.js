@@ -251,30 +251,30 @@ const MODE_MENUS = {
   sub_airport: {
     badge: "第 3 步（揀出發區域）",
     question: "去機場：你而家喺邊區出發？",
-    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去機場", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "airport_west" },
-      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "airport_east" },
+      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "airport_east" },
       { title: "🔵 我喺【北區】出發去機場", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "airport_north" }
     ]
   },
   sub_hzmb: {
     badge: "第 3 步（揀出發區域）",
     question: "去港珠澳大橋：你而家喺邊區出發？",
-    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去大橋", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "hzmb_west" },
-      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "hzmb_east" },
+      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "hzmb_east" },
       { title: "🔵 我喺【北區】出發去大橋", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "hzmb_north" }
     ]
   },
   sub_disney: {
     badge: "第 3 步（揀出發區域）",
     question: "去迪士尼樂園：你而家喺邊區出發？",
-    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖城門隧道",
+    sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
       { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "disney_west" },
-      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達）", nextType: "result", key: "disney_east" },
+      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "disney_east" },
       { title: "🔵 我喺【北區】出發去迪士尼", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "disney_north" }
     ]
   },
@@ -359,14 +359,14 @@ const ROUTE_RESULTS = {
   },
   airport_east: {
     title: "✈️ 新界東 ➔ 香港國際機場",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！已鎖定城門隧道一程過直達機場一號客運大樓落客區。",
+    alert: "⚠️ 嚴禁行尖山隧道、獅子山隧道或落火炭路！已鎖定馬場掉頭＋城門隧道一程過直達機場一號客運大樓落客區。",
     safe: false,
     buttons: [
       {
         label: "一程過直達 ➔ 香港國際機場落客區",
-        sub: "經城門隧道＋汀九橋＋青馬大橋直入一號客運大樓的士落客區",
+        sub: "鎖馬場掉頭＋城門隧道＋汀九橋＋青馬大橋直入機場落客區",
         dest: "香港國際機場一號客運大樓落客區",
-        waypoints: ["城門隧道_新界東去"],
+        waypoints: ["沙田新界環迴公路_馬場掉頭", "城門隧道_新界東去"],
         color: "btn-green",
         badge: "➔"
       }
@@ -406,14 +406,14 @@ const ROUTE_RESULTS = {
   },
   hzmb_east: {
     title: "🌉 新界東 ➔ 港珠澳大橋口岸",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！已鎖定城門隧道一程過直達港珠澳大橋香港口岸。",
+    alert: "⚠️ 嚴禁行尖山隧道、獅子山隧道或落火炭路！已鎖定馬場掉頭＋城門隧道一程過直達港珠澳大橋香港口岸。",
     safe: false,
     buttons: [
       {
         label: "一程過直達 ➔ 港珠澳大橋香港口岸",
-        sub: "經城門隧道＋青馬大橋＋順朗路直達港珠澳大橋香港口岸的士落客區",
+        sub: "鎖馬場掉頭＋城門隧道＋青馬大橋＋順朗路直達口岸的士落客區",
         dest: "港珠澳大橋香港口岸的士落客區",
-        waypoints: ["城門隧道_新界東去"],
+        waypoints: ["沙田新界環迴公路_馬場掉頭", "城門隧道_新界東去"],
         color: "btn-green",
         badge: "➔"
       }
@@ -453,14 +453,14 @@ const ROUTE_RESULTS = {
   },
   disney_east: {
     title: "🎢 新界東 ➔ 香港迪士尼樂園",
-    alert: "⚠️ 嚴禁行尖山隧道或獅子山隧道！已鎖定城門隧道一程過直達迪士尼樂園的士站。",
+    alert: "⚠️ 嚴禁行尖山隧道、獅子山隧道或落火炭路！已鎖定馬場掉頭＋城門隧道一程過直達迪士尼樂園的士站。",
     safe: false,
     buttons: [
       {
         label: "一程過直達 ➔ 香港迪士尼樂園的士站",
-        sub: "經城門隧道＋汀九橋＋青馬大橋直達幻想道交匯處",
+        sub: "鎖馬場掉頭＋城門隧道＋汀九橋＋青馬大橋直達幻想道交匯處",
         dest: "香港迪士尼樂園的士站",
-        waypoints: ["城門隧道_新界東去"],
+        waypoints: ["沙田新界環迴公路_馬場掉頭", "城門隧道_新界東去"],
         color: "btn-purple",
         badge: "➔"
       }

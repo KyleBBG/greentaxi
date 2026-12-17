@@ -17,6 +17,43 @@
   if (manifestEl) manifestEl.setAttribute("href", URL.createObjectURL(blob));
 })();
 
+// =========================================================
+// 自動注入：危險句放大另起一行 + 第 2/3 步按鈕分色樣式
+// （自動適配深色 / 淺色主題）
+// =========================================================
+(function injectDynamicStyles() {
+  if (document.getElementById("gtaxi-dynamic-styles")) return;
+  const style = document.createElement("style");
+  style.id = "gtaxi-dynamic-styles";
+  style.textContent = `
+    .danger-line {
+      display: block;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(252, 165, 165, 0.45);
+      font-size: 1.12em;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #fde047;
+    }
+    html[data-theme="light"] .danger-line {
+      color: #b91c1c;
+      border-top-color: rgba(185, 28, 28, 0.35);
+    }
+
+    .choice-btn.cat-green  { border-left: 6px solid #10b981; background-color: rgba(16, 185, 129, 0.08); }
+    .choice-btn.cat-orange { border-left: 6px solid #f59e0b; background-color: rgba(245, 158, 11, 0.08); }
+    .choice-btn.cat-blue   { border-left: 6px solid #3b82f6; background-color: rgba(59, 130, 246, 0.08); }
+    .choice-btn.cat-purple { border-left: 6px solid #a855f7; background-color: rgba(168, 85, 247, 0.08); }
+
+    html[data-theme="light"] .choice-btn.cat-green  { background-color: rgba(16, 185, 129, 0.07); }
+    html[data-theme="light"] .choice-btn.cat-orange { background-color: rgba(245, 158, 11, 0.08); }
+    html[data-theme="light"] .choice-btn.cat-blue   { background-color: rgba(59, 130, 246, 0.07); }
+    html[data-theme="light"] .choice-btn.cat-purple { background-color: rgba(168, 85, 247, 0.07); }
+  `;
+  document.head.appendChild(style);
+})();
+
 function setFontSize(size) {
   document.documentElement.setAttribute("data-font", size);
   localStorage.setItem("gtaxi_font", size);
@@ -135,6 +172,20 @@ function buildMapsUrl(dest, waypoints = []) {
   return url;
 }
 
+function formatAlertHtml(text) {
+  if (!text) return "";
+  const markers = ["⚠️ 塞車時", "⚠️ 塞車提示：", "⚠️ 繁忙時間"];
+  for (const m of markers) {
+    const idx = text.indexOf(m);
+    if (idx > 0) {
+      const mainPart = text.slice(0, idx).trim();
+      const dangerPart = text.slice(idx).trim();
+      return `<span>${mainPart}</span><span class="danger-line">${dangerPart}</span>`;
+    }
+  }
+  return text;
+}
+
 function startWaypointTrackerNonBlocking(checkpointName, nextBtnObj, nextBtnDomId) {
   stopWaypointTracker();
   const target = WAYPOINT_COORDS[checkpointName];
@@ -219,17 +270,17 @@ const MODE_MENUS = {
     question: "你而家喺邊個位置接單出發？",
     sub: "揀你架車身處嘅位置同要去【新界西】、【新界東】定【北區】",
     options: [
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出望后石連接路）", nextType: "result", key: "from_airport_west" },
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（經城門隧道＋火炭環迴公路）", nextType: "result", key: "from_airport_east" },
-      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【北區】", sub: "上水 / 粉嶺（經免費屯赤隧道＋元朗／新田公路北上）", nextType: "result", key: "from_airport_north" },
-      { title: "🏥 威爾斯親王醫院 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（鎖馬場段＋城門隧道，唔行大欖請走屯公）", nextType: "result", key: "from_wales_west" },
-      { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（直接搜目的地）", nextType: "result", key: "from_wales_east" },
-      { title: "🏥 威爾斯親王醫院 ➔ 去【北區】", sub: "上水 / 粉嶺（沿吐露港公路 ➔ 粉嶺公路直接搜目的地）", nextType: "result", key: "from_wales_north" },
-      { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先經青衣北岸公路，過橋後搜新界西地址", nextType: "result", key: "from_tsingyi_west" },
-      { title: "🚇 起點：荃灣站（西樓角路） ➔ 去【新界西】", sub: "先鎖新界環迴公路，過後搜新界西地址", nextType: "result", key: "from_tsuenwan_west" },
-      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經城門隧道往沙田／馬鞍山／大埔（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east" },
-      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【北區】", sub: "經城門隧道＋吐露港公路往上水／粉嶺", nextType: "result", key: "from_tw_ty_north" },
-      { title: "🏥 將軍澳醫院 / 坑口站 ➔ 去新界各區", sub: "經馬鞍山西沙路 ➔ 橋下路，再搜新界西／新界東／北區地址", nextType: "result", key: "from_tko" }
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（先鎖行免費屯赤隧道出望后石連接路）", nextType: "result", key: "from_airport_west", colorClass: "cat-green" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（經城門隧道＋火炭環迴公路）", nextType: "result", key: "from_airport_east", colorClass: "cat-orange" },
+      { title: "✈️ 機場 / 大橋 / 迪士尼 ➔ 去【北區】", sub: "上水 / 粉嶺（經免費屯赤隧道＋元朗／新田公路北上）", nextType: "result", key: "from_airport_north", colorClass: "cat-blue" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【新界西】", sub: "屯門 / 元朗 / 天水圍（鎖馬場段＋城門隧道，唔行大欖請走屯公）", nextType: "result", key: "from_wales_west", colorClass: "cat-green" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【新界東】", sub: "沙田 / 馬鞍山 / 大埔（直接搜目的地）", nextType: "result", key: "from_wales_east", colorClass: "cat-orange" },
+      { title: "🏥 威爾斯親王醫院 ➔ 去【北區】", sub: "上水 / 粉嶺（沿吐露港公路 ➔ 粉嶺公路直接搜目的地）", nextType: "result", key: "from_wales_north", colorClass: "cat-blue" },
+      { title: "🚇 起點：青衣機鐵站 ➔ 去【新界西】", sub: "先經青衣北岸公路，過橋後搜新界西地址", nextType: "result", key: "from_tsingyi_west", colorClass: "cat-green" },
+      { title: "🚇 起點：荃灣站（西樓角路） ➔ 去【新界西】", sub: "先鎖新界環迴公路，過後搜新界西地址", nextType: "result", key: "from_tsuenwan_west", colorClass: "cat-green" },
+      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【新界東】", sub: "經城門隧道往沙田／馬鞍山／大埔（禁葵涌道／長青）", nextType: "result", key: "from_tw_ty_east", colorClass: "cat-orange" },
+      { title: "🚇 起點：青衣站 / 荃灣站 ➔ 去【北區】", sub: "經城門隧道＋吐露港公路往上水／粉嶺", nextType: "result", key: "from_tw_ty_north", colorClass: "cat-blue" },
+      { title: "🏥 將軍澳醫院 / 坑口站 ➔ 去新界各區", sub: "經馬鞍山西沙路 ➔ 橋下路，再搜新界西／新界東／北區地址", nextType: "result", key: "from_tko", colorClass: "cat-purple" }
     ]
   },
   to_hubs: {
@@ -237,15 +288,15 @@ const MODE_MENUS = {
     question: "乘客要去邊個目的地？",
     sub: "揀選目的地並分【新界西】、【新界東】或【北區】出發，一程過鎖死合法走廊",
     options: [
-      { title: "✈️ 去：香港國際機場", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_airport" },
-      { title: "🌉 去：港珠澳大橋香港口岸", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_hzmb" },
-      { title: "🎢 去：香港迪士尼樂園", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_disney" },
-      { title: "🏥 去：威爾斯親王醫院（沙田）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_wales" },
-      { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tko" },
-      { title: "🚇 去：青衣機鐵站（青敬路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsingyi" },
-      { title: "🚇 去：荃灣站（西樓角路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsuenwan" },
-      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（新皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "分【新界西】、【新界東】或【北區】出發前往各口岸", nextType: "submenu", key: "sub_borders" },
-      { title: "🏥 去：新界區內三大醫院", sub: "分【新界西】、【新界東】或【北區】出發前往北區／屯門／博愛醫院", nextType: "submenu", key: "sub_hospitals" }
+      { title: "✈️ 去：香港國際機場", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_airport", colorClass: "cat-green" },
+      { title: "🌉 去：港珠澳大橋香港口岸", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_hzmb", colorClass: "cat-green" },
+      { title: "🎢 去：香港迪士尼樂園", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_disney", colorClass: "cat-green" },
+      { title: "🏥 去：威爾斯親王醫院（沙田）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_wales", colorClass: "cat-purple" },
+      { title: "🏥 去：將軍澳醫院 / 坑口站（名成街）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tko", colorClass: "cat-purple" },
+      { title: "🚇 去：青衣機鐵站（青敬路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsingyi", colorClass: "cat-orange" },
+      { title: "🚇 去：荃灣站（西樓角路）", sub: "分【新界西】、【新界東】或【北區】出發，一程過直達", nextType: "submenu", key: "sub_tsuenwan", colorClass: "cat-orange" },
+      { title: "🛂 去：深圳灣 / 福田 / 落馬洲（新皇崗）/ 香園圍（蓮塘）/ 羅湖", sub: "分【新界西】、【新界東】或【北區】出發前往各口岸", nextType: "submenu", key: "sub_borders", colorClass: "cat-blue" },
+      { title: "🏥 去：新界區內三大醫院", sub: "分【新界西】、【新界東】或【北區】出發前往北區／屯門／博愛醫院", nextType: "submenu", key: "sub_hospitals", colorClass: "cat-purple" }
     ]
   },
   sub_airport: {
@@ -253,9 +304,9 @@ const MODE_MENUS = {
     question: "去機場：你而家喺邊區出發？",
     sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
-      { title: "🟢 我喺【新界西】出發去機場", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "airport_west" },
-      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "airport_east" },
-      { title: "🔵 我喺【北區】出發去機場", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "airport_north" }
+      { title: "🟢 我喺【新界西】出發去機場", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "airport_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去機場", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "airport_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去機場", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "airport_north", colorClass: "cat-blue" }
     ]
   },
   sub_hzmb: {
@@ -263,9 +314,9 @@ const MODE_MENUS = {
     question: "去港珠澳大橋：你而家喺邊區出發？",
     sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
-      { title: "🟢 我喺【新界西】出發去大橋", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "hzmb_west" },
-      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "hzmb_east" },
-      { title: "🔵 我喺【北區】出發去大橋", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "hzmb_north" }
+      { title: "🟢 我喺【新界西】出發去大橋", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "hzmb_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去大橋", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "hzmb_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去大橋", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "hzmb_north", colorClass: "cat-blue" }
     ]
   },
   sub_disney: {
@@ -273,9 +324,9 @@ const MODE_MENUS = {
     question: "去迪士尼樂園：你而家喺邊區出發？",
     sub: "新界西及北區鎖望后石連接路走免費屯赤隧道，新界東鎖馬場掉頭＋城門隧道",
     options: [
-      { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "disney_west" },
-      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "disney_east" },
-      { title: "🔵 我喺【北區】出發去迪士尼", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "disney_north" }
+      { title: "🟢 我喺【新界西】出發去迪士尼", sub: "屯門 / 元朗 / 天水圍（鎖望后石連接路一程過直達）", nextType: "result", key: "disney_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去迪士尼", sub: "沙田 / 馬鞍山 / 大埔（鎖馬場掉頭＋城門隧道一程過直達）", nextType: "result", key: "disney_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去迪士尼", sub: "上水 / 粉嶺（經粉嶺／新田公路＋望后石連接路走屯赤隧道直達）", nextType: "result", key: "disney_north", colorClass: "cat-blue" }
     ]
   },
   sub_wales: {
@@ -283,9 +334,9 @@ const MODE_MENUS = {
     question: "去威爾斯親王醫院：你而家喺邊區出發？",
     sub: "新界西鎖城門隧道＋馬場掉頭，新界東及北區經吐露港直達",
     options: [
-      { title: "🟢 我喺【新界西】出發去威爾斯", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋馬場掉頭一程過直達）", nextType: "result", key: "wales_west" },
-      { title: "🟠 我喺【新界東】出發去威爾斯", sub: "沙田 / 馬鞍山 / 大埔（一程過直達威爾斯）", nextType: "result", key: "wales_east" },
-      { title: "🔵 我喺【北區】出發去威爾斯", sub: "上水 / 粉嶺（沿粉嶺公路 ➔ 吐露港公路一程過直達）", nextType: "result", key: "wales_north" }
+      { title: "🟢 我喺【新界西】出發去威爾斯", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋馬場掉頭一程過直達）", nextType: "result", key: "wales_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去威爾斯", sub: "沙田 / 馬鞍山 / 大埔（一程過直達威爾斯）", nextType: "result", key: "wales_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去威爾斯", sub: "上水 / 粉嶺（沿粉嶺公路 ➔ 吐露港公路一程過直達）", nextType: "result", key: "wales_north", colorClass: "cat-blue" }
     ]
   },
   sub_tko: {
@@ -293,9 +344,9 @@ const MODE_MENUS = {
     question: "去將軍澳醫院 / 坑口站：你而家喺邊區出發？",
     sub: "嚴禁行將軍澳隧道或經九龍，一程過鎖定合法走廊直達",
     options: [
-      { title: "🟢 我喺【新界西】出發去將軍澳 / 坑口", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋西貢＋影業路一程過）", nextType: "result", key: "tko_west" },
-      { title: "🟠 我喺【新界東】出發去將軍澳 / 坑口", sub: "沙田 / 馬鞍山 / 大埔（鎖西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_east" },
-      { title: "🔵 我喺【北區】出發去將軍澳 / 坑口", sub: "上水 / 粉嶺（經吐露港入馬鞍山西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_north" }
+      { title: "🟢 我喺【新界西】出發去將軍澳 / 坑口", sub: "屯門 / 元朗 / 天水圍（鎖城門隧道＋西貢＋影業路一程過）", nextType: "result", key: "tko_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去將軍澳 / 坑口", sub: "沙田 / 馬鞍山 / 大埔（鎖西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去將軍澳 / 坑口", sub: "上水 / 粉嶺（經吐露港入馬鞍山西沙路＋西貢＋影業路一程過）", nextType: "result", key: "tko_north", colorClass: "cat-blue" }
     ]
   },
   sub_tsingyi: {
@@ -303,9 +354,9 @@ const MODE_MENUS = {
     question: "去青衣機鐵站：你而家喺邊區出發？",
     sub: "一程過鎖定由北面青衣北岸公路或青荃橋入青敬路",
     options: [
-      { title: "🟢 我喺【新界西】出發去青衣站", sub: "元朗 / 屯門 / 天水圍（鎖青衣北岸公路一程過直達）", nextType: "result", key: "tsingyi_west" },
-      { title: "🟠 我喺【新界東】出發去青衣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_east" },
-      { title: "🔵 我喺【北區】出發去青衣站", sub: "上水 / 粉嶺（經吐露港入城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_north" }
+      { title: "🟢 我喺【新界西】出發去青衣站", sub: "元朗 / 屯門 / 天水圍（鎖青衣北岸公路一程過直達）", nextType: "result", key: "tsingyi_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去青衣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去青衣站", sub: "上水 / 粉嶺（經吐露港入城門隧道＋青荃橋一程過直達）", nextType: "result", key: "tsingyi_north", colorClass: "cat-blue" }
     ]
   },
   sub_tsuenwan: {
@@ -313,9 +364,9 @@ const MODE_MENUS = {
     question: "去荃灣站：你而家喺邊區出發？",
     sub: "只限西樓角路指定綠的站落客，一程過直達",
     options: [
-      { title: "🟢 我喺【新界西】出發去荃灣站", sub: "元朗 / 屯門 / 天水圍（鎖新界環迴公路一程過直達西樓角路）", nextType: "result", key: "tsuenwan_west" },
-      { title: "🟠 我喺【新界東】出發去荃灣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_east" },
-      { title: "🔵 我喺【北區】出發去荃灣站", sub: "上水 / 粉嶺（經吐露港入城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_north" }
+      { title: "🟢 我喺【新界西】出發去荃灣站", sub: "元朗 / 屯門 / 天水圍（鎖新界環迴公路一程過直達西樓角路）", nextType: "result", key: "tsuenwan_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去荃灣站", sub: "沙田 / 馬鞍山 / 大埔（鎖城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去荃灣站", sub: "上水 / 粉嶺（經吐露港入城門隧道一程過直達西樓角路）", nextType: "result", key: "tsuenwan_north", colorClass: "cat-blue" }
     ]
   },
   sub_borders: {
@@ -323,9 +374,9 @@ const MODE_MENUS = {
     question: "去陸路口岸：你而家喺邊區出發？",
     sub: "去羅湖請喺上水站的士站落客；其餘口岸均屬新界許可區",
     options: [
-      { title: "🟢 我喺【新界西】出發去口岸", sub: "屯門 / 元朗 / 天水圍（經新界西走廊前往各口岸）", nextType: "result", key: "borders_west" },
-      { title: "🟠 我喺【新界東】出發去口岸", sub: "沙田 / 馬鞍山 / 大埔（經新界東走廊前往各口岸）", nextType: "result", key: "borders_east" },
-      { title: "🔵 我喺【北區】出發去口岸", sub: "上水 / 粉嶺（區內及鄰近口岸直達）", nextType: "result", key: "borders_north" }
+      { title: "🟢 我喺【新界西】出發去口岸", sub: "屯門 / 元朗 / 天水圍（經新界西走廊前往各口岸）", nextType: "result", key: "borders_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去口岸", sub: "沙田 / 馬鞍山 / 大埔（經新界東走廊前往各口岸）", nextType: "result", key: "borders_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去口岸", sub: "上水 / 粉嶺（區內及鄰近口岸直達）", nextType: "result", key: "borders_north", colorClass: "cat-blue" }
     ]
   },
   sub_hospitals: {
@@ -333,9 +384,9 @@ const MODE_MENUS = {
     question: "去新界區內三大醫院：你而家喺邊區出發？",
     sub: "涵蓋北區醫院、屯門醫院、博愛醫院，一程過直達",
     options: [
-      { title: "🟢 我喺【新界西】出發去三大醫院", sub: "屯門 / 元朗 / 天水圍（直達屯門／博愛，順行往北區醫院）", nextType: "result", key: "hospitals_west" },
-      { title: "🟠 我喺【新界東】出發去三大醫院", sub: "沙田 / 馬鞍山 / 大埔（經吐露港往北區醫院，或往屯門／博愛）", nextType: "result", key: "hospitals_east" },
-      { title: "🔵 我喺【北區】出發去三大醫院", sub: "上水 / 粉嶺（區內直達北區醫院，順行往博愛／屯門）", nextType: "result", key: "hospitals_north" }
+      { title: "🟢 我喺【新界西】出發去三大醫院", sub: "屯門 / 元朗 / 天水圍（直達屯門／博愛，順行往北區醫院）", nextType: "result", key: "hospitals_west", colorClass: "cat-green" },
+      { title: "🟠 我喺【新界東】出發去三大醫院", sub: "沙田 / 馬鞍山 / 大埔（經吐露港往北區醫院，或往屯門／博愛）", nextType: "result", key: "hospitals_east", colorClass: "cat-orange" },
+      { title: "🔵 我喺【北區】出發去三大醫院", sub: "上水 / 粉嶺（區內直達北區醫院，順行往博愛／屯門）", nextType: "result", key: "hospitals_north", colorClass: "cat-blue" }
     ]
   }
 };
@@ -1024,7 +1075,7 @@ function renderMenu(menuKey, pushStack) {
   menu.options.forEach((opt) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "choice-btn";
+    btn.className = `choice-btn ${opt.colorClass || ""}`.trim();
     btn.innerHTML = `<span class="choice-btn-title">${opt.title}</span><span class="choice-btn-sub">${opt.sub}</span>`;
     btn.addEventListener("click", () => {
       if (opt.nextType === "submenu") {
@@ -1067,7 +1118,7 @@ function renderResult(resultKey, pushStack) {
   document.getElementById("step3-title").textContent = res.title;
 
   const alertBox = document.getElementById("step3-alert");
-  alertBox.textContent = res.alert;
+  alertBox.innerHTML = formatAlertHtml(res.alert);
   alertBox.className = res.safe ? "route-alert-box safe-alert" : "route-alert-box";
 
   const btnContainer = document.getElementById("step3-buttons");

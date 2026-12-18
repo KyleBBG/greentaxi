@@ -1,0 +1,26 @@
+{
+  "name": "新界的士（綠的）新手防禁區導航",
+  "short_name": "綠的防禁區",
+  "description": "香港新界的士（綠的）新手防禁區導航工具：三區合法路線鎖定、防誤入禁區提示、落車附加費計算機及全港專用石油氣站即時上限價。",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#047857",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

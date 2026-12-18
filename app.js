@@ -1,20 +1,9 @@
-(function initManifest() {
-  const manifestData = {
-    name: "新界的士（綠的）新手防禁區導航",
-    short_name: "綠的防禁區",
-    start_url: window.location.href,
-    display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#0f172a",
-    icons: [{
-      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23047857'/><text x='50' y='64' font-size='52' text-anchor='middle' fill='white'>🚖</text></svg>",
-      sizes: "192x192",
-      type: "image/svg+xml"
-    }]
-  };
-  const blob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-  const manifestEl = document.getElementById("pwa-manifest");
-  if (manifestEl) manifestEl.setAttribute("href", URL.createObjectURL(blob));
+(function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 })();
 
 // =========================================================

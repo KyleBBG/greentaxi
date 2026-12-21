@@ -12,3 +12,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local AI Rules (do not publish to GitHub)
+GEMINI.md

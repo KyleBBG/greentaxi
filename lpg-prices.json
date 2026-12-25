@@ -1,41 +1,41 @@
 {
-  "updated_at": "2026-12-24 08:26",
+  "updated_at": "2026-12-25 08:26",
   "stations": {
     "kwai_chung": {
-      "price": 4.39
+      "price": 4.44
     },
     "mei_foo": {
-      "price": 4.46
+      "price": 4.5
     },
     "kwun_tong": {
-      "price": 4.52
-    },
-    "kowloon_bay": {
       "price": 4.56
     },
+    "kowloon_bay": {
+      "price": 4.6
+    },
     "west_kowloon": {
-      "price": 4.57
+      "price": 4.61
     },
     "tai_po": {
-      "price": 4.63
+      "price": 4.67
     },
     "yuen_long": {
-      "price": 4.74
+      "price": 4.78
     },
     "ma_on_shan": {
-      "price": 4.76
-    },
-    "wan_chai": {
-      "price": 4.77
-    },
-    "sheung_wan": {
       "price": 4.8
     },
+    "wan_chai": {
+      "price": 4.82
+    },
+    "sheung_wan": {
+      "price": 4.84
+    },
     "tuen_mun": {
-      "price": 4.9
+      "price": 4.94
     },
     "chai_wan": {
-      "price": 5.33
+      "price": 5.38
     },
     "sha_tin": {
       "price": null,

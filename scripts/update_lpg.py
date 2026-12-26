@@ -3,7 +3,7 @@ import json
 import re
 import urllib.request
 from datetime import datetime, timezone, timedelta
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 EMSD_PAGE_URL = "https://www.emsd.gov.hk/tc/gas_safety/lpg_vehicle_scheme/auto_lpg_prices/index.html"
 FALLBACK_JS_URL = "https://www.emsd.gov.hk/tc/gas_safety/lpg_vehicle_scheme/auto_lpg_prices/list_LPGPrice_390.js"
@@ -41,7 +41,7 @@ def fetch_text(url: str) -> str:
         headers={"User-Agent": "Mozilla/5.0 (compatible; GTaxiLpgBot/1.0)"}
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+        return resp.read(2 * 1024 * 1024).decode("utf-8", errors="ignore")
 
 
 def resolve_records_js_url() -> str:
@@ -49,7 +49,10 @@ def resolve_records_js_url() -> str:
         page_html = fetch_text(EMSD_PAGE_URL)
         m = re.search(r"""src=["']([^"']*list_LPGPrice_[^"']*\.js)["']""", page_html, flags=re.IGNORECASE)
         if m:
-            return urljoin(EMSD_PAGE_URL, m.group(1))
+            candidate = urljoin(EMSD_PAGE_URL, m.group(1))
+            parsed = urlparse(candidate)
+            if parsed.scheme == "https" and parsed.netloc == "www.emsd.gov.hk":
+                return candidate
     except Exception as e:
         print(f"Page lookup warning: {e}")
     return FALLBACK_JS_URL

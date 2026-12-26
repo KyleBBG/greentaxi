@@ -161,6 +161,15 @@ function buildMapsUrl(dest, waypoints = []) {
   return url;
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatAlertHtml(text) {
   if (!text) return "";
   const markers = ["⚠️ 塞車時", "⚠️ 塞車提示：", "⚠️ 繁忙時間"];
@@ -169,10 +178,10 @@ function formatAlertHtml(text) {
     if (idx > 0) {
       const mainPart = text.slice(0, idx).trim();
       const dangerPart = text.slice(idx).trim();
-      return `<span>${mainPart}</span><span class="danger-line">${dangerPart}</span>`;
+      return `<span>${escapeHtml(mainPart)}</span><span class="danger-line">${escapeHtml(dangerPart)}</span>`;
     }
   }
-  return text;
+  return escapeHtml(text);
 }
 
 function startWaypointTrackerNonBlocking(checkpointName, nextBtnObj, nextBtnDomId) {
@@ -1038,7 +1047,7 @@ const ROUTE_RESULTS = {
 
 function renderMenu(menuKey, pushStack) {
   stopWaypointTracker();
-  const menu = MODE_MENUS[menuKey];
+  const menu = Object.prototype.hasOwnProperty.call(MODE_MENUS, menuKey) ? MODE_MENUS[menuKey] : null;
   if (!menu) return;
 
   if (pushStack) {
@@ -1065,7 +1074,7 @@ function renderMenu(menuKey, pushStack) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `choice-btn ${opt.colorClass || ""}`.trim();
-    btn.innerHTML = `<span class="choice-btn-title">${opt.title}</span><span class="choice-btn-sub">${opt.sub}</span>`;
+    btn.innerHTML = `<span class="choice-btn-title">${escapeHtml(opt.title)}</span><span class="choice-btn-sub">${escapeHtml(opt.sub)}</span>`;
     btn.addEventListener("click", () => {
       if (opt.nextType === "submenu") {
         renderMenu(opt.key, true);
@@ -1087,7 +1096,7 @@ function selectStartMode(modeKey) {
 
 function renderResult(resultKey, pushStack) {
   stopWaypointTracker();
-  const res = ROUTE_RESULTS[resultKey];
+  const res = Object.prototype.hasOwnProperty.call(ROUTE_RESULTS, resultKey) ? ROUTE_RESULTS[resultKey] : null;
   if (!res) return;
 
   if (pushStack) {
@@ -1119,10 +1128,10 @@ function renderResult(resultKey, pushStack) {
     a.className = `nav-btn ${b.color}`;
     a.href = buildMapsUrl(b.dest, b.waypoints);
     a.target = "_blank";
-    a.rel = "noopener";
+    a.rel = "noopener noreferrer";
     a.innerHTML = `
-      <div class="btn-top"><span>${b.label}</span><span class="arrow">${b.badge}</span></div>
-      <div class="btn-sub">${b.sub}</div>
+      <div class="btn-top"><span>${escapeHtml(b.label)}</span><span class="arrow">${escapeHtml(b.badge)}</span></div>
+      <div class="btn-sub">${escapeHtml(b.sub)}</div>
     `;
 
     if (typeof b.watchNextIndex === "number" && res.buttons[b.watchNextIndex]) {
@@ -1191,7 +1200,8 @@ window.addEventListener("popstate", () => {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (Array.isArray(saved) && saved.length > 0) {
-      navHistoryStack = saved;
+      navHistoryStack = saved.filter((item) => item && typeof item.type === "string" && typeof item.key === "string");
+      if (navHistoryStack.length === 0) return;
       const last = navHistoryStack[navHistoryStack.length - 1];
       if (last.type === "menu") {
         renderMenu(last.key, false);
